@@ -79,7 +79,7 @@ def Xform "PressButton" (
     def Xform "button_cap" (
         prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
     ) {
-        float physics:mass = 0.08
+        float physics:mass = 0.04
         def Mesh "CapHead" (
             prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]
         ) {
@@ -105,10 +105,10 @@ def Xform "PressButton" (
         float physics:lowerLimit = -0.018
         float physics:upperLimit = 0.0
         uniform token drive:linear:physics:type = "force"
-        float drive:linear:physics:stiffness = 60.0
-        float drive:linear:physics:damping = 4.0
+        float drive:linear:physics:stiffness = 600.0
+        float drive:linear:physics:damping = 25.0
         float drive:linear:physics:targetPosition = 0.0
-        float drive:linear:physics:maxForce = 30.0
+        float drive:linear:physics:maxForce = 50.0
     }
     def Scope "Looks" {
         def Material "ButtonMaterial" {

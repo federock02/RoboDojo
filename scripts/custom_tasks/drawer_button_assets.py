@@ -48,10 +48,12 @@ BUTTON_BASE_BOTTOM_Z_M = -0.025
 BUTTON_TOP_Z_M = 0.042
 BUTTON_MAX_TRAVEL_M = 0.018
 BUTTON_BASE_MASS_KG = 1.0
-BUTTON_CAP_MASS_KG = 0.08
-BUTTON_SPRING_STIFFNESS = 60.0
-BUTTON_SPRING_DAMPING = 4.0
-BUTTON_SPRING_MAX_FORCE = 30.0
+BUTTON_CAP_MASS_KG = 0.04
+# Stiff enough that static gravity sag (0.04 * 9.81 / 600 = 0.65 mm) stays
+# far below the 8 mm activation threshold while remaining easily pressable (~6 N at 1 cm).
+BUTTON_SPRING_STIFFNESS = 600.0
+BUTTON_SPRING_DAMPING = 25.0
+BUTTON_SPRING_MAX_FORCE = 50.0
 
 
 def _box_mesh(
