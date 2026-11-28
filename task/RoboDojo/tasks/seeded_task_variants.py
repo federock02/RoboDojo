@@ -57,9 +57,9 @@ SPECIAL_CUBE_CATEGORIES = {
 PEG_CATEGORY = "cube_retaining_peg"
 REFERENCE_CUBE_SIDE_M = 0.20
 PEG_DIAMETER_M = 0.024
-PEG_HEIGHT_M = 0.040
+PEG_HEIGHT_M = 0.100
 SOCKET_DIAMETER_M = 0.028
-SOCKET_DEPTH_M = 0.045
+SOCKET_DEPTH_M = 0.105
 # A static high-friction mat resting on the tabletop. It is raised slightly
 # so dynamic objects contact only the mat, never the native table surface
 # beneath it. Its friction is baked into the mat's USD because RoboDojo does
@@ -458,8 +458,8 @@ def generate_layout(reference, task, seed):
         raise ValueError("seed must be an integer in [0, 2**32)")
     rng = random.Random(seed)
     layout = deepcopy(reference)
-    # Some reference layouts still carry this metadata at the root. RoboDojo
-    # treats unknown root keys as object categories; keep it only under Table.
+    # Older references can carry metadata at the root. RoboDojo treats unknown
+    # root keys as object categories, so keep variation metadata under Table.
     layout.pop("task_variation", None)
     layout.pop("version", None)
     if task == PINNED_CUBE_TASK:
@@ -677,6 +677,13 @@ def generate_layout(reference, task, seed):
     if task in NEW_CUBE_TASKS:
         variation = layout["Table"]["task_variation"]
         variation["fixture"] = deepcopy(reference["Table"]["task_variation"]["fixture"])
+        if task == PEGGED_CUBE_TASK:
+            variation["fixture"].update(
+                peg_diameter_m=PEG_DIAMETER_M,
+                peg_height_m=PEG_HEIGHT_M,
+                socket_diameter_m=SOCKET_DIAMETER_M,
+                socket_depth_m=SOCKET_DEPTH_M,
+            )
         if task in (PEGGED_CUBE_TASK, PINNED_CUBE_TASK):
             factor = specs["large_cube"] / REFERENCE_CUBE_SIDE_M
             variation["fixture"] = {
