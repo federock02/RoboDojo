@@ -103,6 +103,21 @@ TOOL_TARGET_NEAR_Y_M = (-0.05, 0.0)
 TOOL_TARGET_FAR_Y_M = (0.28, 0.34)
 TOOL_CUBE_SIDE_M = (0.055, 0.065)
 TOOL_TARGET_SIDE_M = (0.17, 0.19)
+SUPPORT_DEPENDENT_TASK = "support_dependent_transport"
+DRAWER_BUTTON_TASK = "drawer_button_release"
+SUPPORT_BLUE_COLOR = (0.08, 0.35, 0.90)
+SUPPORT_ORANGE_COLOR = (0.98, 0.45, 0.05)
+SUPPORT_BLUE_SIDE_M = (0.15, 0.175)
+SUPPORT_ORANGE_SIDE_M = (0.052, 0.062)
+SUPPORT_ORANGE_TARGET_SIDE_M = (0.13, 0.15)
+DRAWER_CATEGORY = "articulated_drawer"
+BUTTON_CATEGORY = "press_button"
+DRAWER_HEIGHT_M = 0.14
+DRAWER_MAX_TRAVEL_M = 0.16
+DRAWER_OPEN_THRESHOLD_M = 0.10
+BUTTON_BASE_BOTTOM_Z_M = -0.025
+BUTTON_ACTIVATION_THRESHOLD_M = 0.008
+ARTICULATED_CUSTOM_ASSETS = (DRAWER_CATEGORY, BUTTON_CATEGORY)
 DEFAULT_TASKS = (
     BASKET_TASKS
     + RECESSED_BASKET_TASKS
@@ -113,7 +128,13 @@ DEFAULT_TASKS = (
     )
 )
 # New tasks are appended so existing task-to-asset indices stay stable.
-TASKS = DEFAULT_TASKS + NEW_CUBE_TASKS + FRICTION_TASKS + TOOL_TASKS
+TASKS = (
+    DEFAULT_TASKS
+    + NEW_CUBE_TASKS
+    + FRICTION_TASKS
+    + TOOL_TASKS
+    + (SUPPORT_DEPENDENT_TASK, DRAWER_BUTTON_TASK)
+)
 CUBE_TASKS = (
     "cube_transport_large",
     "cube_stack_sizes",
@@ -449,6 +470,209 @@ def place_pinned_fixture(layout, cube, cube_side):
     cube["default_pos"][2] = top + height + cube_side / 2
 
 
+def _yaw_quaternion(yaw_deg: float) -> list[float]:
+    half = math.radians(yaw_deg) / 2.0
+    return [round(math.cos(half), 8), 0.0, 0.0, round(math.sin(half), 8)]
+
+
+def _set_obj_limits(obj: dict) -> None:
+    for axis, value in zip(("xlim", "ylim", "zlim"), obj["default_pos"], strict=True):
+        obj[axis] = [value, value]
+
+
+def _generate_support_dependent_layout(layout, rng, seed, table_top):
+    rigid = [obj for group in layout["Rigid"].values() for obj in group]
+    blue = next(obj for obj in rigid if obj.get("label") == "blue_block")
+    orange = next(obj for obj in rigid if obj.get("label") == "orange_cube")
+    targets = [
+        obj
+        for group in layout["Geometry"].values()
+        for obj in group
+        if obj.get("label") in ("blue_target_zone", "orange_target_zone")
+    ]
+    blue_target = next(obj for obj in targets if obj["label"] == "blue_target_zone")
+    orange_target = next(obj for obj in targets if obj["label"] == "orange_target_zone")
+
+    blue_side = rng.uniform(*SUPPORT_BLUE_SIDE_M)
+    orange_side = rng.uniform(*SUPPORT_ORANGE_SIDE_M)
+    # Large enough for any yaw of the blue block across all four target shapes.
+    blue_target_min = max(0.24, blue_side * math.sqrt(2.0) + 0.015)
+    blue_target_side = rng.uniform(blue_target_min, blue_target_min + 0.025)
+    orange_target_side = rng.uniform(*SUPPORT_ORANGE_TARGET_SIDE_M)
+
+    blue_shape = rng.choice(SHAPES)
+    orange_shape = rng.choice(SHAPES)
+    pattern = rng.choice(("solid", "checker", "stripes"))
+
+    side_sign = rng.choice((-1.0, 1.0))
+    stack_x = side_sign * rng.uniform(0.17, 0.24)
+    stack_y = rng.uniform(-0.10, 0.06)
+    blue_yaw = rng.uniform(-20.0, 20.0)
+    orange_yaw = rng.uniform(-30.0, 30.0)
+    # Keep the upper cube safely inside the lower block's top face.
+    offset_limit = max(0.005, min(0.015, blue_side / 2.0 - orange_side * 0.85))
+    orange_dx = rng.uniform(-offset_limit, offset_limit)
+    orange_dy = rng.uniform(-offset_limit, offset_limit)
+
+    upper_y = rng.uniform(0.07, 0.12)
+    lower_y = rng.uniform(-0.22, -0.17)
+    if rng.choice((True, False)):
+        blue_target_xy = [-side_sign * rng.uniform(0.17, 0.24), upper_y]
+        orange_target_xy = [-side_sign * rng.uniform(0.16, 0.24), lower_y]
+    else:
+        blue_target_xy = [-side_sign * rng.uniform(0.17, 0.24), lower_y]
+        orange_target_xy = [-side_sign * rng.uniform(0.16, 0.24), upper_y]
+
+    blue_ori = _yaw_quaternion(blue_yaw)
+    orange_ori = _yaw_quaternion(orange_yaw)
+    blue.update(
+        scale=[blue_side / REFERENCE_CUBE_ASSET_SIDE_M] * 3,
+        default_pos=[stack_x, stack_y, table_top + blue_side / 2.0],
+        default_ori=blue_ori,
+        qpos=list(blue_ori),
+        rotate_deg=round(blue_yaw, 4),
+        rotate_rand=False,
+        relative_plane="Table",
+        margin=0.0,
+        visual={"color": list(SUPPORT_BLUE_COLOR)},
+    )
+    orange.update(
+        scale=[orange_side / REFERENCE_CUBE_ASSET_SIDE_M] * 3,
+        default_pos=[
+            stack_x + orange_dx,
+            stack_y + orange_dy,
+            table_top + blue_side + orange_side / 2.0,
+        ],
+        default_ori=orange_ori,
+        qpos=list(orange_ori),
+        rotate_deg=round(orange_yaw, 4),
+        rotate_rand=False,
+        relative_plane="Table",
+        margin=0.0,
+        visual={"color": list(SUPPORT_ORANGE_COLOR)},
+    )
+    for obj, xy in ((blue_target, blue_target_xy), (orange_target, orange_target_xy)):
+        obj.update(
+            default_pos=[*xy, table_top + TARGET_VISUAL_CLEARANCE_M],
+            default_ori=[1.0, 0.0, 0.0, 0.0],
+            qpos=[1.0, 0.0, 0.0, 0.0],
+            rotate_deg=0.0,
+            rotate_rand=False,
+            scale=[1.0, 1.0, 1.0],
+            visual={},
+            physics={"type": "geometry", "collision": False},
+        )
+    for obj in (blue, orange, blue_target, orange_target):
+        _set_obj_limits(obj)
+
+    layout["Table"]["task_variation"] = {
+        "version": 1,
+        "seed": seed,
+        "task": SUPPORT_DEPENDENT_TASK,
+        "direction": None,
+        "cube_sides": {
+            "blue_block": blue_side,
+            "orange_cube": orange_side,
+        },
+        "target_side": blue_target_side,
+        "target_shape": blue_shape,
+        "target_color": list(SUPPORT_BLUE_COLOR),
+        "blue_target_side": blue_target_side,
+        "orange_target_side": orange_target_side,
+        "blue_target_shape": blue_shape,
+        "orange_target_shape": orange_shape,
+        "blue_target_color": list(SUPPORT_BLUE_COLOR),
+        "orange_target_color": list(SUPPORT_ORANGE_COLOR),
+        "pattern": pattern,
+    }
+    return layout
+
+
+def _point_to_drawer_corridor_clearance(
+    bx: float, by: float, dx: float, dy: float, yaw_deg: float
+) -> float:
+    """Distance from button center to the drawer cabinet + full open pull corridor."""
+    rad = math.radians(yaw_deg)
+    c, s = math.cos(rad), math.sin(rad)
+    # Transform button position into drawer local frame (drawer pulls along +Y).
+    rx, ry = bx - dx, by - dy
+    lx = c * rx + s * ry
+    ly = -s * rx + c * ry
+    # Swept local box: x in [-0.12, 0.12], y in [-0.11, 0.162 + 0.160 = 0.322].
+    cx = max(-0.12, min(0.12, lx))
+    cy = max(-0.11, min(0.322, ly))
+    return math.hypot(lx - cx, ly - cy)
+
+
+def _generate_drawer_button_layout(layout, rng, seed, table_top):
+    articulations = [obj for group in layout["Articulation"].values() for obj in group]
+    drawer = next(obj for obj in articulations if obj.get("label") == "drawer")
+    button = next(obj for obj in articulations if obj.get("label") == "button")
+
+    side_sign = rng.choice((-1.0, 1.0))
+    drawer_x = side_sign * rng.uniform(0.06, 0.17)
+    drawer_y = rng.uniform(0.04, 0.14)
+    drawer_yaw_deg = 180.0 + rng.uniform(-18.0, 18.0)
+
+    # Place the visible button on the opposite side, strictly outside the
+    # drawer's full-extension pull corridor (button half-width 0.048 + 0.06 m).
+    min_clearance = 0.11
+    button_x, button_y = -side_sign * 0.20, -0.14
+    for _ in range(64):
+        cand_x = -side_sign * rng.uniform(0.14, 0.25)
+        cand_y = rng.uniform(-0.20, -0.02)
+        if (
+            _point_to_drawer_corridor_clearance(
+                cand_x, cand_y, drawer_x, drawer_y, drawer_yaw_deg
+            )
+            >= min_clearance
+        ):
+            button_x, button_y = cand_x, cand_y
+            break
+
+    drawer_ori = _yaw_quaternion(drawer_yaw_deg)
+    drawer.update(
+        default_pos=[drawer_x, drawer_y, table_top + DRAWER_HEIGHT_M / 2.0],
+        default_ori=drawer_ori,
+        qpos=list(drawer_ori),
+        rotate_deg=round(drawer_yaw_deg, 4),
+        rotate_rand=False,
+        scale=[1.0, 1.0, 1.0],
+        relative_plane="Table",
+        margin=0.0,
+        physics={"type": "articulation", "fixed_base": True, "reset_drive": True},
+        visual={},
+    )
+    button.update(
+        default_pos=[button_x, button_y, table_top - BUTTON_BASE_BOTTOM_Z_M],
+        default_ori=[1.0, 0.0, 0.0, 0.0],
+        qpos=[1.0, 0.0, 0.0, 0.0],
+        rotate_deg=0.0,
+        rotate_rand=False,
+        scale=[1.0, 1.0, 1.0],
+        relative_plane="Table",
+        margin=0.0,
+        physics={"type": "articulation", "fixed_base": True, "reset_drive": True},
+        visual={},
+    )
+    for obj in (drawer, button):
+        _set_obj_limits(obj)
+
+    layout["Table"]["task_variation"] = {
+        "version": 1,
+        "seed": seed,
+        "task": DRAWER_BUTTON_TASK,
+        "direction": None,
+        "cube_sides": {},
+        "drawer_yaw_deg": round(drawer_yaw_deg, 4),
+        "drawer_max_travel_m": DRAWER_MAX_TRAVEL_M,
+        "drawer_open_threshold_m": DRAWER_OPEN_THRESHOLD_M,
+        "button_activation_threshold_m": BUTTON_ACTIVATION_THRESHOLD_M,
+        "button_side": "right" if button_x > drawer_x else "left",
+    }
+    return layout
+
+
 def generate_layout(reference, task, seed):
     """Return a fresh layout; masses, counts, basket scale and controller stay fixed."""
     if task not in TASKS:
@@ -462,6 +686,11 @@ def generate_layout(reference, task, seed):
     # root keys as object categories, so keep variation metadata under Table.
     layout.pop("task_variation", None)
     layout.pop("version", None)
+    table_top = layout["Table"]["default_pos"][2] + layout["Table"]["scale"][2] / 2
+    if task == SUPPORT_DEPENDENT_TASK:
+        return _generate_support_dependent_layout(layout, rng, seed, table_top)
+    if task == DRAWER_BUTTON_TASK:
+        return _generate_drawer_button_layout(layout, rng, seed, table_top)
     if task == PINNED_CUBE_TASK:
         # The fixture is rebuilt around the seeded cube below.
         layout["Rigid"].pop(PIN_CATEGORY, None)
@@ -473,7 +702,6 @@ def generate_layout(reference, task, seed):
         for obj in group
         if obj.get("label") == "target_zone"
     )
-    table_top = layout["Table"]["default_pos"][2] + layout["Table"]["scale"][2] / 2
     recess_depth = RECESS_DEPTHS.get(
         task, RECESSED_BASKET_DEPTH_M if task in RECESSED_BASKET_TASKS else 0.0
     )

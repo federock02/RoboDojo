@@ -44,6 +44,11 @@ task/RoboDojo/custom_assets/l_tool/00000`.
 - `cube_transport_pinned`
 - `cube_transport_high_friction`
 
+### Support-dependent and articulated mechanism tasks
+
+- `support_dependent_transport`: one large blue block supporting a smaller orange cube through free physical contact only, with two color-matched target zones. Evaluator `custom-support-drop-v1` requires both objects stably placed in their target zones, zero unsupported drop events across sampled physics steps, and arms returned home, without enforcing a fixed manipulation order.
+- `drawer_button_release`: one fixed articulated tabletop drawer (`articulated_drawer/00000`) and one separate spring-loaded push button (`press_button/00000`). The drawer starts closed and physically locked via simulator-side prismatic joint limits and drive stiffness; physically pressing the button past 8 mm permanently unlocks the drawer for the episode without teleporting it open. Evaluator `custom-drawer-lock-v1` requires the drawer unlocked, opened past 10 cm, and arms returned home; button activation alone awards only partial progress. Regenerate the checked-in assets with `python scripts/custom_tasks/drawer_button_assets.py --output-root task/RoboDojo/custom_assets`.
+
 The matching task YAML files are in `task/RoboDojo/config/`; task implementations and shared helpers are in `task/RoboDojo/tasks/`. The `dual_x5_payload_limited` robot configuration is registered in `env_cfg/robot/`.
 
 ## Seeded scenes and assets

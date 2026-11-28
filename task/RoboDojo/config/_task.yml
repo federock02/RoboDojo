@@ -215,3 +215,11 @@ tasks:
   tool_pull_cube:
     data_source: "teleop"
     eval_nums: 1
+
+  support_dependent_transport:
+    robot_config: "dual_x5_payload_limited"
+    eval_nums: 1
+
+  drawer_button_release:
+    robot_config: "dual_x5_payload_limited"
+    eval_nums: 1

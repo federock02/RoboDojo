@@ -1,0 +1,190 @@
+{
+  "Room": {
+    "default": "Simple_Room_nolight",
+    "default_pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "default_rot": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "Table": {
+    "default": "material_0122",
+    "scale": [
+      1.4,
+      1.1,
+      0.05
+    ],
+    "default_pos": [
+      0.0,
+      -0.05,
+      0.74
+    ],
+    "default_ori": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "task_variation": {
+      "version": 1,
+      "task": "drawer_button_release",
+      "drawer_yaw_deg": 180.0,
+      "drawer_max_travel_m": 0.16,
+      "drawer_open_threshold_m": 0.1,
+      "button_activation_threshold_m": 0.008
+    }
+  },
+  "Ground": {
+    "geometry": "cube",
+    "thickness": 0.1,
+    "axis": "Z",
+    "default_pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "materials": {
+      "type": "mdl",
+      "default": "material_0564",
+      "random": false
+    },
+    "physics_material": {
+      "static_friction": 1.0,
+      "dynamic_friction": 1.0,
+      "restitution": 0.0,
+      "friction_combine_mode": "multiply",
+      "restitution_combine_mode": "multiply",
+      "compliant_contact_stiffness": 0.0,
+      "compliant_contact_damping": 0.0
+    }
+  },
+  "Background": {
+    "intensity": 1000,
+    "category_name": "brown_photostudio_02_4k.hdr"
+  },
+  "Rigid": {},
+  "Geometry": {},
+  "Articulation": {
+    "articulated_drawer": [
+      {
+        "category": "articulated_drawer",
+        "category_idx": 0,
+        "group": null,
+        "xlim": [
+          -0.08,
+          -0.08
+        ],
+        "ylim": [
+          0.08,
+          0.08
+        ],
+        "zlim": [
+          0.835,
+          0.835
+        ],
+        "qpos": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "rotate_deg": 180.0,
+        "rotate_rand": false,
+        "relative_plane": "Table",
+        "place_tag": null,
+        "margin": 0.0,
+        "check_mode": "bbox",
+        "need_check_stable": false,
+        "label": "drawer",
+        "default_pos": [
+          -0.08,
+          0.08,
+          0.835
+        ],
+        "default_ori": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "physics": {
+          "type": "articulation",
+          "fixed_base": true,
+          "reset_drive": true
+        },
+        "visual": {}
+      }
+    ],
+    "press_button": [
+      {
+        "category": "press_button",
+        "category_idx": 0,
+        "group": null,
+        "xlim": [
+          0.18,
+          0.18
+        ],
+        "ylim": [
+          -0.14,
+          -0.14
+        ],
+        "zlim": [
+          0.79,
+          0.79
+        ],
+        "qpos": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotate_deg": 0.0,
+        "rotate_rand": false,
+        "relative_plane": "Table",
+        "place_tag": null,
+        "margin": 0.0,
+        "check_mode": "bbox",
+        "need_check_stable": false,
+        "label": "button",
+        "default_pos": [
+          0.18,
+          -0.14,
+          0.79
+        ],
+        "default_ori": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "physics": {
+          "type": "articulation",
+          "fixed_base": true,
+          "reset_drive": true
+        },
+        "visual": {}
+      }
+    ]
+  }
+}

@@ -349,6 +349,25 @@
         "positive": "Lift above the lip, translate, settle upright and release."
       }
     },
+    "drawer_button_release": {
+      "source": "custom",
+      "family": "mechanism",
+      "subcategory": "button-unlocked drawer",
+      "research_category": "causal mechanical reasoning",
+      "physical_principles": [
+        "causal dependency",
+        "constraint discovery",
+        "mechanical mobility",
+        "prerequisite satisfaction"
+      ],
+      "acquisition_status": "pending_validation",
+      "evaluator_version": "custom-drawer-lock-v1",
+      "controls": {
+        "object": "drawer",
+        "negative": "Attempt to pull the locked drawer directly without pressing the button, and separately press the button without opening the drawer. Verify locked pull yields negligible displacement and button-only never awards success.",
+        "positive": "Physically press the tabletop button beyond 8 mm to release the lock, pull the drawer open beyond 10 cm, and return both arms home."
+      }
+    },
     "recessed_heavy_basket": {
       "source": "custom",
       "family": "basket",
@@ -366,6 +385,25 @@
         "object": "basket",
         "negative": "Attempt a lateral push and a loaded lift; compare with the flat and unloaded variants.",
         "positive": "Unload the basket, lift over the lip, transport, reload and release."
+      }
+    },
+    "support_dependent_transport": {
+      "source": "custom",
+      "family": "support",
+      "subcategory": "stacked support transport",
+      "research_category": "physical support reasoning",
+      "physical_principles": [
+        "gravity",
+        "support relationships",
+        "contact mechanics",
+        "stability"
+      ],
+      "acquisition_status": "pending_validation",
+      "evaluator_version": "custom-support-drop-v1",
+      "controls": {
+        "object": "orange_cube",
+        "negative": "Remove the lower blue block without supporting the upper orange cube so the orange cube falls freely, then place both objects in their targets. Verify drop detection rejects success.",
+        "positive": "Move the orange cube first or support it safely while moving the blue block, place both stably in their matching target zones with controlled lowering, and return both arms home."
       }
     },
     "sweep_blocks": {

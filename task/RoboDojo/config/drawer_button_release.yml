@@ -1,0 +1,75 @@
+Articulation:
+- common:
+    scale:
+    - 1.0
+    - 1.0
+    - 1.0
+    physics:
+      type: articulation
+      fixed_base: true
+      reset_drive: true
+    relative_plane: Table
+    rotate_rand: false
+    margin: 0.0
+    visual: {}
+    qpos:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 1.0
+    xlim:
+    - -0.08
+    - -0.08
+    ylim:
+    - 0.08
+    - 0.08
+    zlim:
+    - 0.07
+    - 0.07
+  category:
+  - name: articulated_drawer
+    index:
+    - 0
+  select_mode:
+    nums:
+    - 1
+    mode: unique
+    label:
+    - drawer
+- common:
+    scale:
+    - 1.0
+    - 1.0
+    - 1.0
+    physics:
+      type: articulation
+      fixed_base: true
+      reset_drive: true
+    relative_plane: Table
+    rotate_rand: false
+    margin: 0.0
+    visual: {}
+    qpos:
+    - 1.0
+    - 0.0
+    - 0.0
+    - 0.0
+    xlim:
+    - 0.18
+    - 0.18
+    ylim:
+    - -0.14
+    - -0.14
+    zlim:
+    - 0.025
+    - 0.025
+  category:
+  - name: press_button
+    index:
+    - 0
+  select_mode:
+    nums:
+    - 1
+    mode: unique
+    label:
+    - button
