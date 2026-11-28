@@ -22,9 +22,9 @@ plain ASCII USDA files with zero external mesh or texture dependencies:
 from __future__ import annotations
 
 import argparse
-from itertools import product
 import json
 import math
+from itertools import product
 from pathlib import Path
 
 DRAWER_CATEGORY = "articulated_drawer"
@@ -126,23 +126,145 @@ def articulated_drawer_usd() -> str:
 
     cabinet_meshes = "".join(
         [
-            _box_mesh("BottomPanel", -0.12, 0.12, -0.11, 0.11, -0.07, -0.058, cabinet_color, mat),
-            _box_mesh("TopPanel", -0.12, 0.12, -0.11, 0.11, 0.058, 0.07, cabinet_color, mat),
-            _box_mesh("BackWall", -0.12, 0.12, -0.11, -0.098, -0.058, 0.058, cabinet_color, mat),
-            _box_mesh("LeftWall", -0.12, -0.108, -0.098, 0.11, -0.058, 0.058, cabinet_color, mat),
-            _box_mesh("RightWall", 0.108, 0.12, -0.098, 0.11, -0.058, 0.058, cabinet_color, mat),
+            _box_mesh(
+                "BottomPanel",
+                -0.12,
+                0.12,
+                -0.11,
+                0.11,
+                -0.07,
+                -0.058,
+                cabinet_color,
+                mat,
+            ),
+            _box_mesh(
+                "TopPanel", -0.12, 0.12, -0.11, 0.11, 0.058, 0.07, cabinet_color, mat
+            ),
+            _box_mesh(
+                "BackWall",
+                -0.12,
+                0.12,
+                -0.11,
+                -0.098,
+                -0.058,
+                0.058,
+                cabinet_color,
+                mat,
+            ),
+            _box_mesh(
+                "LeftWall",
+                -0.12,
+                -0.108,
+                -0.098,
+                0.11,
+                -0.058,
+                0.058,
+                cabinet_color,
+                mat,
+            ),
+            _box_mesh(
+                "RightWall",
+                0.108,
+                0.12,
+                -0.098,
+                0.11,
+                -0.058,
+                0.058,
+                cabinet_color,
+                mat,
+            ),
         ]
     )
     drawer_meshes = "".join(
         [
-            _box_mesh("DrawerBottom", -0.104, 0.104, -0.094, 0.098, -0.054, -0.044, front_color, mat),
-            _box_mesh("DrawerBack", -0.104, 0.104, -0.094, -0.084, -0.044, 0.044, front_color, mat),
-            _box_mesh("DrawerLeft", -0.104, -0.094, -0.084, 0.098, -0.044, 0.044, front_color, mat),
-            _box_mesh("DrawerRight", 0.094, 0.104, -0.084, 0.098, -0.044, 0.044, front_color, mat),
-            _box_mesh("DrawerFront", -0.108, 0.108, 0.098, 0.112, -0.056, 0.056, front_color, mat),
-            _box_mesh("HandleLeftPost", -0.050, -0.036, 0.112, 0.144, -0.009, 0.009, handle_color, mat),
-            _box_mesh("HandleRightPost", 0.036, 0.050, 0.112, 0.144, -0.009, 0.009, handle_color, mat),
-            _box_mesh("HandleBar", -0.050, 0.050, 0.144, 0.162, -0.010, 0.010, handle_color, mat),
+            _box_mesh(
+                "DrawerBottom",
+                -0.104,
+                0.104,
+                -0.094,
+                0.098,
+                -0.054,
+                -0.044,
+                front_color,
+                mat,
+            ),
+            _box_mesh(
+                "DrawerBack",
+                -0.104,
+                0.104,
+                -0.094,
+                -0.084,
+                -0.044,
+                0.044,
+                front_color,
+                mat,
+            ),
+            _box_mesh(
+                "DrawerLeft",
+                -0.104,
+                -0.094,
+                -0.084,
+                0.098,
+                -0.044,
+                0.044,
+                front_color,
+                mat,
+            ),
+            _box_mesh(
+                "DrawerRight",
+                0.094,
+                0.104,
+                -0.084,
+                0.098,
+                -0.044,
+                0.044,
+                front_color,
+                mat,
+            ),
+            _box_mesh(
+                "DrawerFront",
+                -0.108,
+                0.108,
+                0.098,
+                0.112,
+                -0.056,
+                0.056,
+                front_color,
+                mat,
+            ),
+            _box_mesh(
+                "HandleLeftPost",
+                -0.050,
+                -0.036,
+                0.112,
+                0.144,
+                -0.009,
+                0.009,
+                handle_color,
+                mat,
+            ),
+            _box_mesh(
+                "HandleRightPost",
+                0.036,
+                0.050,
+                0.112,
+                0.144,
+                -0.009,
+                0.009,
+                handle_color,
+                mat,
+            ),
+            _box_mesh(
+                "HandleBar",
+                -0.050,
+                0.050,
+                0.144,
+                0.162,
+                -0.010,
+                0.010,
+                handle_color,
+                mat,
+            ),
         ]
     )
     return (
@@ -161,6 +283,14 @@ def articulated_drawer_usd() -> str:
         "    ) {\n"
         f"        float physics:mass = {DRAWER_CABINET_MASS_KG}\n"
         f"{cabinet_meshes}"
+        "    }\n"
+        '    def PhysicsFixedJoint "FixedJoint" {\n'
+        "        rel physics:body1 = </ArticulatedDrawer/cabinet_base>\n"
+        "        point3f physics:localPos0 = (0, 0, 0)\n"
+        "        point3f physics:localPos1 = (0, 0, 0)\n"
+        "        quatf physics:localRot0 = (1, 0, 0, 0)\n"
+        "        quatf physics:localRot1 = (1, 0, 0, 0)\n"
+        "        bool physics:jointEnabled = true\n"
         "    }\n"
         '    def Xform "drawer_body" (\n'
         '        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]\n'
@@ -194,7 +324,9 @@ def articulated_drawer_usd() -> str:
 def articulated_drawer_metadata() -> dict:
     hx, hy_min, hy_max, hz = 0.12, -0.11, 0.162, 0.07
     extents = [round(2 * hx, 6), round(hy_max - hy_min, 6), round(2 * hz, 6)]
-    vertices = [[x, y, z] for x, y, z in product((-hx, hx), (hy_min, hy_max), (-hz, hz))]
+    vertices = [
+        [x, y, z] for x, y, z in product((-hx, hx), (hy_min, hy_max), (-hz, hz))
+    ]
     bounds = {"extents": extents, "vertices": vertices}
     return {
         "physics": {
@@ -231,14 +363,50 @@ def press_button_usd() -> str:
 
     base_meshes = "".join(
         [
-            _box_mesh("BasePedestal", -0.048, 0.048, -0.048, 0.048, -0.025, 0.000, base_color, mat),
-            _box_mesh("BezelLeft", -0.048, -0.034, -0.048, 0.048, 0.000, 0.020, base_color, mat),
-            _box_mesh("BezelRight", 0.034, 0.048, -0.048, 0.048, 0.000, 0.020, base_color, mat),
-            _box_mesh("BezelBack", -0.034, 0.034, -0.048, -0.034, 0.000, 0.020, base_color, mat),
-            _box_mesh("BezelFront", -0.034, 0.034, 0.034, 0.048, 0.000, 0.020, base_color, mat),
+            _box_mesh(
+                "BasePedestal",
+                -0.048,
+                0.048,
+                -0.048,
+                0.048,
+                -0.025,
+                0.000,
+                base_color,
+                mat,
+            ),
+            _box_mesh(
+                "BezelLeft",
+                -0.048,
+                -0.034,
+                -0.048,
+                0.048,
+                0.000,
+                0.020,
+                base_color,
+                mat,
+            ),
+            _box_mesh(
+                "BezelRight", 0.034, 0.048, -0.048, 0.048, 0.000, 0.020, base_color, mat
+            ),
+            _box_mesh(
+                "BezelBack",
+                -0.034,
+                0.034,
+                -0.048,
+                -0.034,
+                0.000,
+                0.020,
+                base_color,
+                mat,
+            ),
+            _box_mesh(
+                "BezelFront", -0.034, 0.034, 0.034, 0.048, 0.000, 0.020, base_color, mat
+            ),
         ]
     )
-    cap_meshes = _box_mesh("CapHead", -0.029, 0.029, -0.029, 0.029, 0.020, 0.042, cap_color, mat)
+    cap_meshes = _box_mesh(
+        "CapHead", -0.029, 0.029, -0.029, 0.029, 0.020, 0.042, cap_color, mat
+    )
     return (
         "#usda 1.0\n"
         "(\n"
@@ -255,6 +423,14 @@ def press_button_usd() -> str:
         "    ) {\n"
         f"        float physics:mass = {BUTTON_BASE_MASS_KG}\n"
         f"{base_meshes}"
+        "    }\n"
+        '    def PhysicsFixedJoint "FixedJoint" {\n'
+        "        rel physics:body1 = </PressButton/button_base>\n"
+        "        point3f physics:localPos0 = (0, 0, 0)\n"
+        "        point3f physics:localPos1 = (0, 0, 0)\n"
+        "        quatf physics:localRot0 = (1, 0, 0, 0)\n"
+        "        quatf physics:localRot1 = (1, 0, 0, 0)\n"
+        "        bool physics:jointEnabled = true\n"
         "    }\n"
         '    def Xform "button_cap" (\n'
         '        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]\n'

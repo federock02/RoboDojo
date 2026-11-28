@@ -185,7 +185,6 @@ def build_drawer_button(reference: dict) -> dict:
         "scale": [1.0, 1.0, 1.0],
         "physics": {
             "type": "articulation",
-            "fixed_base": True,
             "reset_drive": True,
         },
         "visual": {},
@@ -213,7 +212,6 @@ def build_drawer_button(reference: dict) -> dict:
         "scale": [1.0, 1.0, 1.0],
         "physics": {
             "type": "articulation",
-            "fixed_base": True,
             "reset_drive": True,
         },
         "visual": {},

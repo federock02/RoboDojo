@@ -640,7 +640,7 @@ def _generate_drawer_button_layout(layout, rng, seed, table_top):
         scale=[1.0, 1.0, 1.0],
         relative_plane="Table",
         margin=0.0,
-        physics={"type": "articulation", "fixed_base": True, "reset_drive": True},
+        physics={"type": "articulation", "reset_drive": True},
         visual={},
     )
     button.update(
@@ -652,7 +652,7 @@ def _generate_drawer_button_layout(layout, rng, seed, table_top):
         scale=[1.0, 1.0, 1.0],
         relative_plane="Table",
         margin=0.0,
-        physics={"type": "articulation", "fixed_base": True, "reset_drive": True},
+        physics={"type": "articulation", "reset_drive": True},
         visual={},
     )
     for obj in (drawer, button):

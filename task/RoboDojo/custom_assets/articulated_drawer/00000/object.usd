@@ -68,6 +68,14 @@ def Xform "ArticulatedDrawer" (
             rel material:binding = </ArticulatedDrawer/Looks/DrawerMaterial>
         }
     }
+    def PhysicsFixedJoint "FixedJoint" {
+        rel physics:body1 = </ArticulatedDrawer/cabinet_base>
+        point3f physics:localPos0 = (0, 0, 0)
+        point3f physics:localPos1 = (0, 0, 0)
+        quatf physics:localRot0 = (1, 0, 0, 0)
+        quatf physics:localRot1 = (1, 0, 0, 0)
+        bool physics:jointEnabled = true
+    }
     def Xform "drawer_body" (
         prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
     ) {

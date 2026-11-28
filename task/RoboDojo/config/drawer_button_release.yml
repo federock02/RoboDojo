@@ -6,7 +6,6 @@ Articulation:
     - 1.0
     physics:
       type: articulation
-      fixed_base: true
       reset_drive: true
     relative_plane: Table
     rotate_rand: false
@@ -43,7 +42,6 @@ Articulation:
     - 1.0
     physics:
       type: articulation
-      fixed_base: true
       reset_drive: true
     relative_plane: Table
     rotate_rand: false
