@@ -230,8 +230,8 @@
           2.2857142857142856
         ],
         "physics": {
-          "mass": 6.0,
-          "mass_cap": 6.0,
+          "mass": 8.0,
+          "mass_cap": 8.0,
           "allow_mass_override": true,
           "friction": 0.3,
           "type": "rigid"
@@ -285,8 +285,8 @@
           2.2857142857142856
         ],
         "physics": {
-          "mass": 6.0,
-          "mass_cap": 6.0,
+          "mass": 8.0,
+          "mass_cap": 8.0,
           "allow_mass_override": true,
           "friction": 0.3,
           "type": "rigid"

@@ -98,9 +98,9 @@ Rigid:
     relative_plane: basket
     margin: 0.005
     physics:
-      mass: 6.0
+      mass: 8.0
       allow_mass_override: true
-      mass_cap: 6.0
+      mass_cap: 8.0
     scale:
     - 2.2857142857142856
     - 2.2857142857142856
@@ -129,9 +129,9 @@ Rigid:
     relative_plane: basket
     margin: 0.005
     physics:
-      mass: 6.0
+      mass: 8.0
       allow_mass_override: true
-      mass_cap: 6.0
+      mass_cap: 8.0
     scale:
     - 2.2857142857142856
     - 2.2857142857142856
