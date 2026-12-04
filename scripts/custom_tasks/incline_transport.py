@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import argparse
 import copy
+from itertools import product
 import json
 import math
+from pathlib import Path
 import shutil
 import sys
-from itertools import product
-from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -21,9 +21,7 @@ from task.RoboDojo.tasks.seeded_task_variants import (
 
 TASK = "incline_transport"
 ASSET_CATEGORY = "incline_rig"
-REFERENCE_TABLE = (
-    ROOT / "task/RoboDojo/custom_variant_reference_v1/support_dependent_transport.json"
-)
+REFERENCE_TABLE = ROOT / "task/RoboDojo/custom_variant_reference_v1/support_dependent_transport.json"
 TABLE_CENTER = (0.0, -0.05)
 TABLE_SIZE = (1.4, 1.1, 0.05)
 TABLE_CENTER_Z = 0.74
@@ -85,9 +83,7 @@ def _tuple(values):
     return "(" + ", ".join(f"{float(value):.6f}" for value in values) + ")"
 
 
-def _cube_prim(
-    name, size, center, color, *, collidable=True, angle_deg=0.0, target_pad=False
-):
+def _cube_prim(name, size, center, color, *, collidable=True, angle_deg=0.0, target_pad=False):
     api = 'prepend apiSchemas = ["PhysicsCollisionAPI"]' if collidable else ""
     physics_binding = (
         "            rel material:binding:physics = </InclineRig/Looks/TargetPhysicsMaterial>\n"
@@ -101,10 +97,8 @@ def _cube_prim(
         f"            float3 xformOp:rotateXYZ = {_tuple((angle_deg, 0.0, 0.0))}\n"
         f"            float3 xformOp:scale = {_tuple(size)}\n"
         '            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]\n'
-        f"            color3f primvars:displayColor = [{_tuple(color)}]\n"
-        "            rel material:binding = </InclineRig/Looks/VisualMaterial>\n"
-        + physics_binding
-        + "        }\n"
+        f"            color3f[] primvars:displayColor = [{_tuple(color)}]\n"
+        "            rel material:binding = </InclineRig/Looks/VisualMaterial>\n" + physics_binding + "        }\n"
     )
 
 
@@ -220,9 +214,7 @@ def _rotated_box_vertices(size, center, angle_deg):
     vertices = []
     for sx, sy, sz in product((-1.0, 1.0), repeat=3):
         x, y, z = sx * half[0], sy * half[1], sz * half[2]
-        vertices.append(
-            [center[0] + x, center[1] + c * y - s * z, center[2] + s * y + c * z]
-        )
+        vertices.append([center[0] + x, center[1] + c * y - s * z, center[2] + s * y + c * z])
     return vertices
 
 
@@ -265,17 +257,11 @@ def incline_metadata():
         ),
         ((BARRIER_WIDTH_M, BARRIER_DEPTH_M, BARRIER_HEIGHT_M), barrier_center, 0.0),
     ]
-    points = [
-        point
-        for size, center, angle in features
-        for point in _rotated_box_vertices(size, center, angle)
-    ]
+    points = [point for size, center, angle in features for point in _rotated_box_vertices(size, center, angle)]
     lower = [min(p[axis] for p in points) for axis in range(3)]
     upper = [max(p[axis] for p in points) for axis in range(3)]
     extents = [upper[i] - lower[i] for i in range(3)]
-    vertices = [
-        [x, y, z] for x, y, z in product(*[(lower[i], upper[i]) for i in range(3)])
-    ]
+    vertices = [[x, y, z] for x, y, z in product(*[(lower[i], upper[i]) for i in range(3)])]
     bounds = {"extents": extents, "vertices": vertices}
     return {
         "physics": {
@@ -310,10 +296,7 @@ def incline_metadata():
 def build_layout(seed: int, base: dict) -> dict:
     if not 0 <= seed <= 9:
         raise ValueError("incline_transport supports seeds 0 through 9")
-    layout = {
-        key: copy.deepcopy(base[key])
-        for key in ("Room", "Table", "Ground", "Background")
-    }
+    layout = {key: copy.deepcopy(base[key]) for key in ("Room", "Table", "Ground", "Background")}
     table = layout["Table"]
     table.update(
         scale=list(TABLE_SIZE),
@@ -421,10 +404,7 @@ def validate_design():
         raise ValueError("slope must be steeper and target must be uphill of the start")
     if len(set(CUBE_START_X_OFFSETS_M)) != 10:
         raise ValueError("seeds must produce ten distinct cube starting offsets")
-    if (
-        max(abs(x) for x in CUBE_START_X_OFFSETS_M) + CUBE_SIDE_M / 2
-        >= RAMP_WIDTH_M / 2 - RAIL_WIDTH_M
-    ):
+    if max(abs(x) for x in CUBE_START_X_OFFSETS_M) + CUBE_SIDE_M / 2 >= RAMP_WIDTH_M / 2 - RAIL_WIDTH_M:
         raise ValueError("cube starting positions must remain between the rails")
     for seed in range(10):
         root_q, position, cube_q, yaw = seeded_incline_pose(
@@ -436,9 +416,7 @@ def validate_design():
             cube_side_m=CUBE_SIDE_M,
             ramp_angle_deg=RAMP_ANGLE_DEG,
         )
-        if not all(
-            math.isfinite(float(v)) for v in (*root_q, *position, *cube_q)
-        ) or yaw not in (-90, 90):
+        if not all(math.isfinite(float(v)) for v in (*root_q, *position, *cube_q)) or yaw not in (-90, 90):
             raise ValueError("invalid seeded incline pose")
 
 
@@ -466,13 +444,9 @@ def write_all(root: Path = ROOT):
         reference_path,
     ]
     for seed in range(10):
-        path = (
-            root / "Assets/Eval_Layout/RoboDojo/arx_x5" / str(seed) / f"{TASK}_0.json"
-        )
+        path = root / "Assets/Eval_Layout/RoboDojo/arx_x5" / str(seed) / f"{TASK}_0.json"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(
-            json.dumps(generate_layout(reference, TASK, seed), indent=2) + "\n"
-        )
+        path.write_text(json.dumps(generate_layout(reference, TASK, seed), indent=2) + "\n")
         written.append(path)
     return written
 

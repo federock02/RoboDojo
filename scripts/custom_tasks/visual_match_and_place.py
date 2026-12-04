@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import argparse
+from itertools import product
 import json
+from pathlib import Path
 import shutil
 import sys
-from itertools import product
-from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -61,7 +61,7 @@ def _cube(name, size, center, color, material, root_name, *, collision=False):
         f"        float3 xformOp:translate = {_tuple(center)}\n"
         f"        float3 xformOp:scale = {_tuple(size)}\n"
         '        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]\n'
-        f"        color3f primvars:displayColor = [{_tuple(color)}]\n"
+        f"        color3f[] primvars:displayColor = [{_tuple(color)}]\n"
         f"        rel material:binding = </{root_name}/Looks/{material}>\n"
         "    }\n"
     )
@@ -192,10 +192,7 @@ def _tray_usd():
 def _bounds_metadata(size, center, mass):
     sx, sy, sz = size
     cx, cy, cz = center
-    vertices = [
-        [cx + x * sx / 2, cy + y * sy / 2, cz + z * sz / 2]
-        for x, y, z in product((-1, 1), repeat=3)
-    ]
+    vertices = [[cx + x * sx / 2, cy + y * sy / 2, cz + z * sz / 2] for x, y, z in product((-1, 1), repeat=3)]
     return {
         "physics": {"mass": mass, "friction": 0.55, "size": list(size)},
         "geometry": {
@@ -319,9 +316,7 @@ def write_all(root=ROOT):
     reference_path.write_text(json.dumps(reference, indent=2) + "\n")
     written = [reference_path, *build_assets(root)]
     for seed in range(10):
-        path = (
-            root / "Assets/Eval_Layout/RoboDojo/arx_x5" / str(seed) / f"{TASK}_0.json"
-        )
+        path = root / "Assets/Eval_Layout/RoboDojo/arx_x5" / str(seed) / f"{TASK}_0.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(seed_layout(reference, seed), indent=2) + "\n")
         written.append(path)

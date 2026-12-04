@@ -4,18 +4,16 @@ from __future__ import annotations
 
 import argparse
 import copy
+from itertools import permutations, product
 import json
 import math
-import shutil
-from itertools import permutations, product
 from pathlib import Path
+import shutil
 
 ROOT = Path(__file__).resolve().parents[2]
 TASK = "seesaw_balance"
 ASSET_CATEGORY = "seesaw_rig"
-REFERENCE_TABLE = (
-    ROOT / "task/RoboDojo/custom_variant_reference_v1/support_dependent_transport.json"
-)
+REFERENCE_TABLE = ROOT / "task/RoboDojo/custom_variant_reference_v1/support_dependent_transport.json"
 
 TABLE_CENTER = (0.0, -0.05)
 TABLE_SIZE = (1.4, 1.1, 0.05)
@@ -54,7 +52,7 @@ def _cube_prim(name, size, center, color, *, collidable=True):
         f"            float3 xformOp:translate = {_tuple(center)}\n"
         f"            float3 xformOp:scale = {_tuple(size)}\n"
         '            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]\n'
-        f"            color3f primvars:displayColor = [{_tuple(color)}]\n"
+        f"            color3f[] primvars:displayColor = [{_tuple(color)}]\n"
         "            rel material:binding = </SeesawRig/Looks/SeesawMaterial>\n"
         "        }\n"
     )
@@ -64,9 +62,9 @@ def seesaw_usd() -> str:
     brown = (0.40, 0.27, 0.16)
     base_color = (0.28, 0.30, 0.32)
     weight_color = (0.92, 0.48, 0.08)
-    base_shapes = _cube_prim(
-        "Foot", (0.16, 0.16, 0.018), (0.0, 0.0, 0.009), base_color
-    ) + _cube_prim("Pedestal", (0.065, 0.065, 0.082), (0.0, 0.0, 0.059), base_color)
+    base_shapes = _cube_prim("Foot", (0.16, 0.16, 0.018), (0.0, 0.0, 0.009), base_color) + _cube_prim(
+        "Pedestal", (0.065, 0.065, 0.082), (0.0, 0.0, 0.059), base_color
+    )
     beam_shapes = _cube_prim("Deck", BEAM_SIZE, (0.0, 0.0, 0.0), brown)
     beam_shapes += _cube_prim(
         "Counterweight",
@@ -211,10 +209,7 @@ def table_top() -> float:
 def build_layout(seed: int, base: dict) -> dict:
     if not 0 <= seed <= 9:
         raise ValueError("seesaw_balance supports seeds 0 through 9")
-    layout = {
-        key: copy.deepcopy(base[key])
-        for key in ("Room", "Table", "Ground", "Background")
-    }
+    layout = {key: copy.deepcopy(base[key]) for key in ("Room", "Table", "Ground", "Background")}
     table = layout["Table"]
     table["scale"] = list(TABLE_SIZE)
     table["default_pos"] = [TABLE_CENTER[0], TABLE_CENTER[1], TABLE_CENTER_Z]
@@ -231,9 +226,7 @@ def build_layout(seed: int, base: dict) -> dict:
     layout["Rigid"] = {
         "cube": [
             _rigid_cube(label, point, color)
-            for label, point, color in zip(
-                CUBE_LABELS, starts, CUBE_COLORS, strict=True
-            )
+            for label, point, color in zip(CUBE_LABELS, starts, CUBE_COLORS, strict=True)
         ]
     }
     position = [TABLE_CENTER[0], TABLE_CENTER[1], table_top()]
@@ -278,14 +271,10 @@ def validate_balance_design() -> None:
     ):
         raise ValueError("three cubes must balance the seesaw counterweight")
     for count in (2, 4):
-        residual_torque_nm = (
-            counterweight_moment_kg_m - count * one_cube_moment_kg_m
-        ) * 9.81
+        residual_torque_nm = (counterweight_moment_kg_m - count * one_cube_moment_kg_m) * 9.81
         residual_angle_deg = abs(residual_torque_nm) / BEAM_JOINT_STIFFNESS_NM_PER_DEG
         if residual_angle_deg <= BALANCE_TOLERANCE_DEG:
-            raise ValueError(
-                f"{count} cubes would meet the level tolerance ({residual_angle_deg:.3f} deg)"
-            )
+            raise ValueError(f"{count} cubes would meet the level tolerance ({residual_angle_deg:.3f} deg)")
 
 
 def write_all(root: Path = ROOT) -> list[Path]:
@@ -316,9 +305,7 @@ def write_all(root: Path = ROOT) -> list[Path]:
     ]
     for seed in range(10):
         seed_layout = build_layout(seed, base)
-        path = (
-            root / "Assets/Eval_Layout/RoboDojo/arx_x5" / str(seed) / f"{TASK}_0.json"
-        )
+        path = root / "Assets/Eval_Layout/RoboDojo/arx_x5" / str(seed) / f"{TASK}_0.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(seed_layout, indent=2) + "\n")
         written.append(path)

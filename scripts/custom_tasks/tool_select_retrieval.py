@@ -206,7 +206,7 @@ def rigid_usd(kind):
         raise ValueError(kind)
     _faces.serial = 0
     return (
-        f'#usda 1.0\n( defaultPrim = "{root}" metersPerUnit = 1 upAxis = "Z" )\n'
+        f'#usda 1.0\n( defaultPrim = "{root}"\n    metersPerUnit = 1\n    upAxis = "Z" )\n'
         f'def Xform "{root}" (prepend apiSchemas = '
         '["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxContactReportAPI"]) {\n'
         f"    float physics:mass = {mass}\n"
@@ -233,7 +233,7 @@ def channel_usd():
     parts.append(_box("TrayFloor", (0, 0, 0.002), (0.18, 0.34, 0.004), (0.52, 0.53, 0.52)))
     _faces.serial = 0
     return (
-        '#usda 1.0\n( defaultPrim = "RetrievalChannel" metersPerUnit = 1 upAxis = "Z" )\n'
+        '#usda 1.0\n( defaultPrim = "RetrievalChannel"\n    metersPerUnit = 1\n    upAxis = "Z" )\n'
         'def Xform "RetrievalChannel" {\n' + "".join(parts) + "}\n"
     )
 
