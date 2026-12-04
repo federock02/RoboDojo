@@ -12,7 +12,7 @@ import numpy as np
 from omegaconf import DictConfig
 import omni.kit.commands
 import omni.usd
-from pxr import Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
+from pxr import Sdf, UsdGeom, UsdPhysics, UsdShade
 import torch
 
 
@@ -102,6 +102,7 @@ class GeometryObject(SingleGeometryPrim):
             contact_filter_prim_paths_expr=contact_filter_prim_paths_expr,
         )
         self._remove_rigid_body_if_exists(prim_path)
+        self.color_material_path = None
         self._current_color = self.visual_config.get("color", None)
         if self._current_color is not None:
             self._apply_color_material(self._current_color)

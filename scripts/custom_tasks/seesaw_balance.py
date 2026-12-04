@@ -230,6 +230,8 @@ def build_layout(seed: int, base: dict) -> dict:
         ]
     }
     position = [TABLE_CENTER[0], TABLE_CENTER[1], table_top()]
+    # Rotate the local Y beam onto the table X axis.
+    orientation = [math.sqrt(0.5), 0.0, 0.0, math.sqrt(0.5)]
     layout["Articulation"] = {
         "seesaw_rig": [
             {
@@ -239,7 +241,7 @@ def build_layout(seed: int, base: dict) -> dict:
                 "xlim": [position[0], position[0]],
                 "ylim": [position[1], position[1]],
                 "zlim": [0.0, 0.0],
-                "qpos": [1.0, 0.0, 0.0, 0.0],
+                "qpos": orientation,
                 "rotate_deg": 0.0,
                 "rotate_rand": False,
                 "relative_plane": "Table",
@@ -249,7 +251,7 @@ def build_layout(seed: int, base: dict) -> dict:
                 "need_check_stable": False,
                 "label": "seesaw",
                 "default_pos": position,
-                "default_ori": [1.0, 0.0, 0.0, 0.0],
+                "default_ori": orientation,
                 "scale": [1.0, 1.0, 1.0],
                 "physics": {"type": "articulation", "reset_drive": True},
                 "visual": {},

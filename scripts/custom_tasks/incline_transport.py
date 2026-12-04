@@ -153,23 +153,9 @@ def incline_usd():
     )
     return (
         '#usda 1.0\n(\n    defaultPrim = "InclineRig"\n    metersPerUnit = 1\n    upAxis = "Z"\n)\n'
-        'def Xform "InclineRig" (\n'
-        '    prepend apiSchemas = ["PhysicsArticulationRootAPI", "PhysxArticulationAPI"]\n'
-        ") {\n"
-        "    bool physxArticulation:enabledSelfCollisions = false\n"
-        '    def Xform "incline_base" (\n'
-        '        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]\n'
-        "    ) {\n"
-        f"        float physics:mass = {RAMP_MASS_KG}\n"
+        'def Xform "InclineRig" {\n'
+        '    def Xform "incline_base" {\n'
         f"{pieces}"
-        "    }\n"
-        '    def PhysicsFixedJoint "WorldFixedJoint" {\n'
-        "        rel physics:body1 = </InclineRig/incline_base>\n"
-        "        point3f physics:localPos0 = (0, 0, 0)\n"
-        "        point3f physics:localPos1 = (0, 0, 0)\n"
-        "        quatf physics:localRot0 = (1, 0, 0, 0)\n"
-        "        quatf physics:localRot1 = (1, 0, 0, 0)\n"
-        "        bool physics:jointEnabled = true\n"
         "    }\n"
         '    def Scope "Looks" {\n'
         '        def Material "VisualMaterial" {\n'
@@ -330,7 +316,7 @@ def build_layout(seed: int, base: dict) -> dict:
         ramp_yaw_deg=yaw_deg,
         slope_direction="left_to_right" if yaw_deg > 0 else "right_to_left",
     )
-    layout["Articulation"] = {
+    layout["Geometry"] = {
         ASSET_CATEGORY: [
             {
                 "category": ASSET_CATEGORY,
@@ -351,7 +337,7 @@ def build_layout(seed: int, base: dict) -> dict:
                 "default_pos": root_position,
                 "default_ori": root_orientation.tolist(),
                 "scale": [1.0, 1.0, 1.0],
-                "physics": {"type": "articulation", "reset_drive": True},
+                "physics": {"type": "geometry", "collision": True},
                 "visual": {},
             }
         ]
@@ -390,7 +376,6 @@ def build_layout(seed: int, base: dict) -> dict:
             }
         ]
     }
-    layout["Geometry"] = {}
     return layout
 
 
@@ -428,7 +413,7 @@ def write_all(root: Path = ROOT):
     metadata_path = source / "metadata.json"
     usd_path.write_text(incline_usd())
     metadata_path.write_text(json.dumps(incline_metadata(), indent=2) + "\n")
-    runtime = root / "Assets/Object/RoboDojo/Articulation" / ASSET_CATEGORY / "00000"
+    runtime = root / "Assets/Object/RoboDojo/Geometry" / ASSET_CATEGORY / "00000"
     runtime.mkdir(parents=True, exist_ok=True)
     shutil.copy2(usd_path, runtime / usd_path.name)
     shutil.copy2(metadata_path, runtime / metadata_path.name)

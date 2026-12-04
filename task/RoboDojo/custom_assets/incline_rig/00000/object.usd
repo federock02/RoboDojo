@@ -4,14 +4,8 @@
     metersPerUnit = 1
     upAxis = "Z"
 )
-def Xform "InclineRig" (
-    prepend apiSchemas = ["PhysicsArticulationRootAPI", "PhysxArticulationAPI"]
-) {
-    bool physxArticulation:enabledSelfCollisions = false
-    def Xform "incline_base" (
-        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
-    ) {
-        float physics:mass = 20.0
+def Xform "InclineRig" {
+    def Xform "incline_base" {
         def Cube "RampDeck" (
             prepend apiSchemas = ["PhysicsCollisionAPI"]
         ) {
@@ -72,14 +66,6 @@ def Xform "InclineRig" (
             rel material:binding = </InclineRig/Looks/VisualMaterial>
             rel material:binding:physics = </InclineRig/Looks/PhysicsMaterial>
         }
-    }
-    def PhysicsFixedJoint "WorldFixedJoint" {
-        rel physics:body1 = </InclineRig/incline_base>
-        point3f physics:localPos0 = (0, 0, 0)
-        point3f physics:localPos1 = (0, 0, 0)
-        quatf physics:localRot0 = (1, 0, 0, 0)
-        quatf physics:localRot1 = (1, 0, 0, 0)
-        bool physics:jointEnabled = true
     }
     def Scope "Looks" {
         def Material "VisualMaterial" {

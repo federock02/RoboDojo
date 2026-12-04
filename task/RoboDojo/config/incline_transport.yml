@@ -1,9 +1,9 @@
-Articulation:
+Geometry:
 - common:
     scale: [1.0, 1.0, 1.0]
     physics:
-      type: articulation
-      reset_drive: true
+      type: geometry
+      collision: true
     relative_plane: Table
     rotate_rand: false
     margin: 0.0

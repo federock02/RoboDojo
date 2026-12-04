@@ -89,7 +89,7 @@
     "intensity": 1000,
     "category_name": "brown_photostudio_02_4k.hdr"
   },
-  "Articulation": {
+  "Geometry": {
     "incline_rig": [
       {
         "category": "incline_rig",
@@ -138,8 +138,8 @@
           1.0
         ],
         "physics": {
-          "type": "articulation",
-          "reset_drive": true
+          "type": "geometry",
+          "collision": true
         },
         "visual": {}
       }
@@ -209,6 +209,5 @@
         }
       }
     ]
-  },
-  "Geometry": {}
+  }
 }

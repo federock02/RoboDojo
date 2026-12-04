@@ -235,6 +235,7 @@ def build_reference(template):
         cube_entries.append(
             {
                 "label": f"candidate{index}",
+                "relative_plane": "Table",
                 "category_idx": index,
                 "default_pos": [0.0, 0.0, table_top + CUBE_SIDE_M / 2],
                 "default_ori": [1.0, 0.0, 0.0, 0.0],

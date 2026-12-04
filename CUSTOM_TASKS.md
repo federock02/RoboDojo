@@ -46,7 +46,7 @@ task/RoboDojo/custom_assets/l_tool/00000`.
 
 ### Balance task
 
-- `seesaw_balance`: A spring-centered beam begins tilted by a fixed, visible counterweight. Four equal cubes are available; there are no placement marks, so the agent must infer where and how many cubes balance the beam. Three cubes on the opposite side counter the beam's fixed moment. The evaluator measures cubes actually resting on the beam and its final angle (within 1.5 degrees of level), and checks that both arms return home. Seeds 0–9 vary the starting cube arrangement without changing the balance geometry. Build the asset and layouts with `python scripts/custom_tasks/seesaw_balance.py`.
+- `seesaw_balance`: A left-to-right spring-centered beam begins tilted by a fixed, visible counterweight. Four equal cubes are available; there are no placement marks, so the agent must infer where and how many cubes balance the beam. Three cubes on the opposite side counter the beam's fixed moment. The evaluator measures cubes actually resting on the beam and its final angle (within 1.5 degrees of level), and checks that both arms return home. Seeds 0–9 vary the starting cube arrangement without changing the balance geometry. Build the asset and layouts with `python scripts/custom_tasks/seesaw_balance.py`.
 
 ### Support-dependent and articulated mechanism tasks
 
@@ -104,7 +104,7 @@ Intermediate milestones retain their existing conditions and point values.
 
 ## Incline transport
 
-`incline_transport` asks the agent to move one cube uphill along an 18-degree ramp into a green high-friction pad. The ramp, rails and catch barrier use low-friction materials; only the target pad is high-friction. A barrier catches a cube that slips downhill so it remains on the table and can be retried. Seeds 0–9 alternate the slope direction between left-to-right and right-to-left, and vary the cube's starting position. The independent evaluator reports target-center error, cube-to-ramp clearance, and cube tilt relative to the ramp, and requires both arms to return home for full success.
+`incline_transport` asks the agent to move one cube uphill along an 18-degree fixed ramp into a green high-friction pad. The ramp, rails and catch barrier use low-friction materials; only the target pad is high-friction. A barrier catches a cube that slips downhill so it remains on the table and can be retried. Seeds 0–9 alternate the slope direction between left-to-right and right-to-left, and vary the cube's starting position. The independent evaluator reports target-center error, cube-to-ramp clearance, and cube tilt relative to the ramp, and requires both arms to return home for full success.
 
 
 ## tool_select_retrieval
