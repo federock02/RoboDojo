@@ -524,24 +524,24 @@
         "negative": "Place a nonmatching patterned cube in the tray and record pattern identity and placement offsets.",
         "positive": "Compare the reference card with the available patterned cubes, place the matching cube in the tray, leave distractors on the table, and return both arms home."
       }
-    }
-  },
-  "tool_select_retrieval": {
-    "source": "custom",
-    "family": "tool use",
-    "subcategory": "guarded tool selection",
-    "research_category": "tool affordances and reachability",
-    "physical_principles": [
-      "geometric access",
-      "tool-object engagement",
-      "constrained retrieval"
-    ],
-    "acquisition_status": "pending_validation",
-    "evaluator_version": "custom-tool-select-retrieval-v1",
-    "controls": {
-      "object": "loop_package",
-      "negative": "Attempt retrieval with the paddle or direct gripper access; record package displacement and final target offsets.",
-      "positive": "Select an available tool, retrieve the loop-handled package from the guarded tray, place it fully within the target, and return both arms home."
+    },
+    "tool_select_retrieval": {
+      "source": "custom",
+      "family": "tool use",
+      "subcategory": "guarded tool selection",
+      "research_category": "tool affordances and reachability",
+      "physical_principles": [
+        "geometric access",
+        "tool-object engagement",
+        "constrained retrieval"
+      ],
+      "acquisition_status": "pending_validation",
+      "evaluator_version": "custom-tool-select-retrieval-v1",
+      "controls": {
+        "object": "loop_package",
+        "negative": "Attempt retrieval with the paddle or direct gripper access; record package displacement and final target offsets.",
+        "positive": "Select an available tool, retrieve the loop-handled package from the guarded tray, place it fully within the target, and return both arms home."
+      }
     }
   }
 }
