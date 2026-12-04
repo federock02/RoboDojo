@@ -1,0 +1,96 @@
+Rigid:
+- common:
+    scale: [1.0, 1.0, 1.0]
+    physics:
+      type: rigid
+      mass: 0.18
+      static_friction: 0.55
+      dynamic_friction: 0.45
+      restitution: 0.0
+    relative_plane: Table
+    rotate_rand: false
+    margin: 0.0
+    visual: {}
+    xlim: [-0.22, -0.22]
+    ylim: [-0.26, -0.26]
+    zlim: [0.765, 0.765]
+  category: [{name: reaching_hook, index: [0]}]
+  select_mode:
+    nums: [1]
+    mode: unique
+    label: [reaching_hook]
+- common:
+    scale: [1.0, 1.0, 1.0]
+    physics:
+      type: rigid
+      mass: 0.16
+      static_friction: 0.55
+      dynamic_friction: 0.45
+      restitution: 0.0
+    relative_plane: Table
+    rotate_rand: false
+    margin: 0.0
+    visual: {}
+    xlim: [0.22, 0.22]
+    ylim: [-0.26, -0.26]
+    zlim: [0.765, 0.765]
+  category: [{name: silicone_paddle, index: [0]}]
+  select_mode:
+    nums: [1]
+    mode: unique
+    label: [silicone_paddle]
+- common:
+    scale: [1.0, 1.0, 1.0]
+    physics:
+      type: rigid
+      mass: 0.12
+      static_friction: 0.55
+      dynamic_friction: 0.45
+      restitution: 0.0
+    relative_plane: Table
+    rotate_rand: false
+    margin: 0.0
+    visual: {color: [0.83, 0.69, 0.43]}
+    xlim: [0.0, 0.0]
+    ylim: [0.23, 0.23]
+    zlim: [0.79, 0.79]
+  category: [{name: loop_payload, index: [0]}]
+  select_mode:
+    nums: [1]
+    mode: unique
+    label: [loop_package]
+Geometry:
+- common:
+    scale: [1.0, 1.0, 1.0]
+    physics:
+      type: geometry
+      collision: true
+    relative_plane: Table
+    rotate_rand: false
+    margin: 0.0
+    visual: {}
+    xlim: [0.0, 0.0]
+    ylim: [0.17, 0.17]
+    zlim: [0.765, 0.765]
+  category: [{name: retrieval_channel, index: [0]}]
+  select_mode:
+    nums: [1]
+    mode: unique
+    label: [retrieval_channel]
+- common:
+    scale: [1.0754, 1.0754, 0.00625]
+    physics:
+      type: geometry
+      collision: false
+    relative_plane: Table
+    rotate_rand: false
+    margin: 0.0
+    visual: {}
+    xlim: [-0.22, -0.22]
+    ylim: [-0.25, -0.25]
+    zlim: [0.7675, 0.7675]
+  category: [{name: checkerboard, index: [0]}]
+  select_mode:
+    nums: [1]
+    mode: unique
+    label: [target_zone]

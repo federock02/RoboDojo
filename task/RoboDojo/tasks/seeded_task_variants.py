@@ -1,15 +1,12 @@
 """Versioned, CPU-only seeded layouts for project-owned tasks."""
 
+from copy import deepcopy
 import itertools
 import math
 import operator
 import random
-from copy import deepcopy
 
-BASKET_TASKS = tuple(
-    "basket_transport_" + s
-    for s in ("empty", "partial", "overloaded", "heavy_cubes", "fixed_cube")
-)
+BASKET_TASKS = tuple("basket_transport_" + s for s in ("empty", "partial", "overloaded", "heavy_cubes", "fixed_cube"))
 RECESSED_BASKET_TASK = "recessed_basket"
 RECESSED_HEAVY_BASKET_TASK = "recessed_heavy_basket"
 RECESSED_BASKET_TASKS = (RECESSED_BASKET_TASK, RECESSED_HEAVY_BASKET_TASK)
@@ -105,6 +102,10 @@ TOOL_CUBE_SIDE_M = (0.055, 0.065)
 TOOL_TARGET_SIDE_M = (0.17, 0.19)
 SUPPORT_DEPENDENT_TASK = "support_dependent_transport"
 DRAWER_BUTTON_TASK = "drawer_button_release"
+INCLINE_TRANSPORT_TASK = "incline_transport"
+TOOL_SELECT_RETRIEVAL_TASK = "tool_select_retrieval"
+INCLINE_START_X_OFFSETS_M = (-0.10, -0.08, -0.06, -0.04, -0.02, 0.02, 0.04, 0.06, 0.08, 0.10)
+INCLINE_START_Y_M = 0.15
 SUPPORT_BLUE_COLOR = (0.08, 0.35, 0.90)
 SUPPORT_ORANGE_COLOR = (0.98, 0.45, 0.05)
 SUPPORT_BLUE_SIDE_M = (0.15, 0.175)
@@ -133,7 +134,7 @@ TASKS = (
     + NEW_CUBE_TASKS
     + FRICTION_TASKS
     + TOOL_TASKS
-    + (SUPPORT_DEPENDENT_TASK, DRAWER_BUTTON_TASK)
+    + (SUPPORT_DEPENDENT_TASK, DRAWER_BUTTON_TASK, INCLINE_TRANSPORT_TASK, TOOL_SELECT_RETRIEVAL_TASK)
 )
 CUBE_TASKS = (
     "cube_transport_large",
@@ -196,11 +197,7 @@ def target_contains_footprint(points, side, shape, tolerance=0.003):
                 ((a[0] - a[1]) / math.sqrt(2), (b[0] - b[1]) / math.sqrt(2)),
             ):
                 if abs(end - start) > 1e-12:
-                    times.update(
-                        t
-                        for edge in boundaries
-                        if 0 < (t := (edge - start) / (end - start)) < 1
-                    )
+                    times.update(t for edge in boundaries if 0 < (t := (edge - start) / (end - start)) < 1)
             ordered = sorted(times)
             probes = [
                 ((a[0] * (1 - t) + b[0] * t), (a[1] * (1 - t) + b[1] * t))
@@ -230,9 +227,7 @@ def _basket(layout):
     raise ValueError("layout has no basket")
 
 
-def place_basket_support(
-    layout, footprint, depth, *, top=None, clearance=BASKET_POCKET_CLEARANCE_M
-):
+def place_basket_support(layout, footprint, depth, *, top=None, clearance=BASKET_POCKET_CLEARANCE_M):
     """Surround the basket with four static sections leaving a shallow pocket.
 
     Section tops restore the surrounding tabletop height; their shared inner
@@ -246,9 +241,7 @@ def place_basket_support(
     table = layout["Table"]
     if table.get("default_ori", [1, 0, 0, 0]) != [1, 0, 0, 0]:
         raise ValueError("basket support requires an axis-aligned tabletop")
-    top = (
-        table["default_pos"][2] + table["scale"][2] / 2 + depth if top is None else top
-    )
+    top = table["default_pos"][2] + table["scale"][2] / 2 + depth if top is None else top
     basket = _basket(layout)
     cx, cy = basket["default_pos"][:2]
     half_x = footprint[0] / 2 + clearance
@@ -262,10 +255,7 @@ def place_basket_support(
     sections = layout["Geometry"].get(BASKET_SUPPORT_CATEGORY)
     if not sections:
         template = next(
-            obj
-            for group in layout["Geometry"].values()
-            for obj in group
-            if obj.get("label") == "target_zone"
+            obj for group in layout["Geometry"].values() for obj in group if obj.get("label") == "target_zone"
         )
         sections = [deepcopy(template) for _ in range(4)]
         layout["Geometry"][BASKET_SUPPORT_CATEGORY] = sections
@@ -277,9 +267,7 @@ def place_basket_support(
         (left, right, ymin, near),
         (left, right, far, ymax),
     )
-    for section, label, (x0, x1, y0, y1) in zip(
-        sections, ("left", "right", "near", "far"), bounds, strict=True
-    ):
+    for section, label, (x0, x1, y0, y1) in zip(sections, ("left", "right", "near", "far"), bounds, strict=True):
         position = [(x0 + x1) / 2, (y0 + y1) / 2, top - depth / 2]
         section.update(
             label=f"basket_support_{label}",
@@ -334,9 +322,7 @@ def recess_basket(
     )
     for group in layout["Rigid"].values():
         for obj in group:
-            for axis, value in zip(
-                ("xlim", "ylim", "zlim"), obj["default_pos"], strict=True
-            ):
+            for axis, value in zip(("xlim", "ylim", "zlim"), obj["default_pos"], strict=True):
                 obj[axis] = [value, value]
     table["default_pos"][2] -= depth
     layout["Table"].setdefault("task_variation", {})["support"] = {
@@ -348,12 +334,7 @@ def recess_basket(
 
 
 def _target_template(layout):
-    return next(
-        obj
-        for group in layout["Geometry"].values()
-        for obj in group
-        if obj.get("label") == "target_zone"
-    )
+    return next(obj for group in layout["Geometry"].values() for obj in group if obj.get("label") == "target_zone")
 
 
 def add_friction_surface(layout):
@@ -588,9 +569,7 @@ def _generate_support_dependent_layout(layout, rng, seed, table_top):
     return layout
 
 
-def _point_to_drawer_corridor_clearance(
-    bx: float, by: float, dx: float, dy: float, yaw_deg: float
-) -> float:
+def _point_to_drawer_corridor_clearance(bx: float, by: float, dx: float, dy: float, yaw_deg: float) -> float:
     """Distance from button center to the drawer cabinet + full open pull corridor."""
     rad = math.radians(yaw_deg)
     c, s = math.cos(rad), math.sin(rad)
@@ -621,12 +600,7 @@ def _generate_drawer_button_layout(layout, rng, seed, table_top):
     for _ in range(64):
         cand_x = -side_sign * rng.uniform(0.14, 0.25)
         cand_y = rng.uniform(-0.20, -0.02)
-        if (
-            _point_to_drawer_corridor_clearance(
-                cand_x, cand_y, drawer_x, drawer_y, drawer_yaw_deg
-            )
-            >= min_clearance
-        ):
+        if _point_to_drawer_corridor_clearance(cand_x, cand_y, drawer_x, drawer_y, drawer_yaw_deg) >= min_clearance:
             button_x, button_y = cand_x, cand_y
             break
 
@@ -673,6 +647,55 @@ def _generate_drawer_button_layout(layout, rng, seed, table_top):
     return layout
 
 
+def _generate_incline_transport_layout(layout, seed):
+    variation = layout["Table"].setdefault("task_variation", {})
+    cube = next(obj for group in layout["Rigid"].values() for obj in group if obj.get("label") == "incline_cube")
+    start_x = INCLINE_START_X_OFFSETS_M[seed % len(INCLINE_START_X_OFFSETS_M)]
+    start_xy = variation.get("cube_start_local_xy_m", [cube["default_pos"][0], INCLINE_START_Y_M])
+    delta_x = start_x - float(start_xy[0])
+    cube["default_pos"][0] += delta_x
+    cube["xlim"] = [float(value) + delta_x for value in cube["xlim"]]
+    variation.update(
+        version=1,
+        task=INCLINE_TRANSPORT_TASK,
+        seed=seed,
+        cube_start_local_xy_m=[start_x, INCLINE_START_Y_M],
+    )
+    return layout
+
+
+def _generate_tool_select_retrieval_layout(layout, seed):
+    try:
+        from .tool_select_retrieval_geometry import seed_positions
+    except ImportError:
+        from tool_select_retrieval_geometry import seed_positions
+
+    positions = seed_positions(seed)
+    top = layout["Table"]["default_pos"][2] + layout["Table"]["scale"][2] / 2
+    for label, key in (("reaching_hook", "hook"), ("silicone_paddle", "paddle"), ("loop_package", "payload")):
+        obj = next(item for group in layout["Rigid"].values() for item in group if item.get("label") == label)
+        z = top + 0.025 if label == "loop_package" else top
+        obj["default_pos"] = [*positions[key], z]
+        _set_obj_limits(obj)
+    channel = next(
+        item for group in layout["Geometry"].values() for item in group if item.get("label") == "retrieval_channel"
+    )
+    channel["default_pos"] = [*positions["channel"], top]
+    _set_obj_limits(channel)
+    target = next(item for group in layout["Geometry"].values() for item in group if item.get("label") == "target_zone")
+    target["default_pos"] = [*positions["target"], top + 0.0025]
+    _set_obj_limits(target)
+    layout["Table"]["task_variation"] = {
+        "version": 1,
+        "seed": seed,
+        "task": TOOL_SELECT_RETRIEVAL_TASK,
+        "payload_side_m": 0.055,
+        "target_side_m": 0.24,
+        "roof_slot_width_m": 0.035,
+    }
+    return layout
+
+
 def generate_layout(reference, task, seed):
     """Return a fresh layout; masses, counts, basket scale and controller stay fixed."""
     if task not in TASKS:
@@ -691,31 +714,24 @@ def generate_layout(reference, task, seed):
         return _generate_support_dependent_layout(layout, rng, seed, table_top)
     if task == DRAWER_BUTTON_TASK:
         return _generate_drawer_button_layout(layout, rng, seed, table_top)
+    if task == INCLINE_TRANSPORT_TASK:
+        return _generate_incline_transport_layout(layout, seed)
+    if task == TOOL_SELECT_RETRIEVAL_TASK:
+        return _generate_tool_select_retrieval_layout(layout, seed)
     if task == PINNED_CUBE_TASK:
         # The fixture is rebuilt around the seeded cube below.
         layout["Rigid"].pop(PIN_CATEGORY, None)
         layout["Geometry"].pop(PEDESTAL_CATEGORY, None)
     rigid = [obj for group in layout["Rigid"].values() for obj in group]
-    target = next(
-        obj
-        for group in layout["Geometry"].values()
-        for obj in group
-        if obj.get("label") == "target_zone"
-    )
-    recess_depth = RECESS_DEPTHS.get(
-        task, RECESSED_BASKET_DEPTH_M if task in RECESSED_BASKET_TASKS else 0.0
-    )
+    target = next(obj for group in layout["Geometry"].values() for obj in group if obj.get("label") == "target_zone")
+    recess_depth = RECESS_DEPTHS.get(task, RECESSED_BASKET_DEPTH_M if task in RECESSED_BASKET_TASKS else 0.0)
     table_top += recess_depth
     colors = rng.sample(COLORS, len(COLORS))
     shape = rng.choice(SHAPES)
     target_side = (
         rng.uniform(0.37, 0.41)
         if task in CUBE_TASKS
-        else (
-            rng.uniform(*TOOL_TARGET_SIDE_M)
-            if task in TOOL_TASKS
-            else rng.uniform(0.34, 0.40)
-        )
+        else (rng.uniform(*TOOL_TARGET_SIDE_M) if task in TOOL_TASKS else rng.uniform(0.34, 0.40))
     )
     target_xy = [rng.uniform(0.19, 0.23), rng.uniform(-0.09, -0.01)]
     specs = {}
@@ -754,13 +770,7 @@ def generate_layout(reference, task, seed):
             if task == TOOL_PUSH_TASK
             else cube_y + half + TOOL_CONTACT_GAP_M - TOOL_CROSSBAR_INSET_M
         )
-        tool_x = (
-            cube_x
-            + half
-            + TOOL_CONTACT_GAP_M
-            + TOOL_ARM_HALF_WIDTH_M
-            - TOOL_ARM_CENTER_OFFSET_M
-        )
+        tool_x = cube_x + half + TOOL_CONTACT_GAP_M + TOOL_ARM_HALF_WIDTH_M - TOOL_ARM_CENTER_OFFSET_M
         tool.update(
             scale=[TOOL_WIDTH_M, TOOL_LENGTH_M, TOOL_HEIGHT_M],
             default_pos=[tool_x, tool_y, table_top + TOOL_HEIGHT_M / 2],
@@ -774,19 +784,13 @@ def generate_layout(reference, task, seed):
         )
     elif task in BASKET_FAMILY_TASKS:
         basket = next(obj for obj in rigid if obj.get("label") == "basket")
-        clearance = (
-            BASKET_POCKET_CLEARANCE_M
-            if task in RECESSED_BASKET_TASKS
-            else BASKET_TABLE_CLEARANCE_M
-        )
+        clearance = BASKET_POCKET_CLEARANCE_M if task in RECESSED_BASKET_TASKS else BASKET_TABLE_CLEARANCE_M
         basket_z = table_top - recess_depth - BASKET_BOTTOM_LOCAL_Z_M + clearance
         vertical_shift = basket_z - basket["default_pos"][2]
         shift = [rng.uniform(-0.025, 0.025), rng.uniform(-0.025, 0.025)]
         for obj in rigid:
             obj["default_pos"][2] += vertical_shift
-            obj["default_pos"][:2] = [
-                a + b for a, b in zip(obj["default_pos"][:2], shift)
-            ]
+            obj["default_pos"][:2] = [a + b for a, b in zip(obj["default_pos"][:2], shift)]
             if obj is basket:
                 obj["default_ori"] = [1.0, 0.0, 0.0, 0.0]
                 obj["qpos"] = [1.0, 0.0, 0.0, 0.0]
@@ -803,12 +807,8 @@ def generate_layout(reference, task, seed):
                     obj["default_pos"][0] += jitter_x
                     obj["default_pos"][1] += jitter_y
                 if task in HEAVY_BASKET_TASKS:
-                    obj["default_pos"][2] = (
-                        basket["default_pos"][2] - 0.10 + 0.08 * factor / 2
-                    )
-            obj.setdefault("visual", {})["color"] = list(
-                colors[0 if obj is basket else 1 + rigid.index(obj) % 5]
-            )
+                    obj["default_pos"][2] = basket["default_pos"][2] - 0.10 + 0.08 * factor / 2
+            obj.setdefault("visual", {})["color"] = list(colors[0 if obj is basket else 1 + rigid.index(obj) % 5])
     else:
         # Independent lanes keep all cube footprints separated, on the reachable tabletop.
         lanes = {
@@ -857,9 +857,7 @@ def generate_layout(reference, task, seed):
             (left, right, ymin, near),
             (left, right, far, ymax),
         )
-        for section, (x0, x1, y0, y1) in zip(
-            layout["Geometry"]["recessed_tabletop"], bounds, strict=True
-        ):
+        for section, (x0, x1, y0, y1) in zip(layout["Geometry"]["recessed_tabletop"], bounds, strict=True):
             section["default_pos"] = [
                 (x0 + x1) / 2,
                 (y0 + y1) / 2,
@@ -885,13 +883,7 @@ def generate_layout(reference, task, seed):
         "version": 1,
         "seed": seed,
         "task": task,
-        "direction": (
-            "push"
-            if task == TOOL_PUSH_TASK
-            else "pull"
-            if task == TOOL_PULL_TASK
-            else None
-        ),
+        "direction": ("push" if task == TOOL_PUSH_TASK else "pull" if task == TOOL_PULL_TASK else None),
         "cube_sides": specs,
         "target_side": target_side,
         "target_shape": shape,
@@ -899,9 +891,7 @@ def generate_layout(reference, task, seed):
         "pattern": rng.choice(("solid", "checker", "stripes")),
     }
     if task in RECESSED_BASKET_TASKS:
-        layout["Table"]["task_variation"]["support"] = deepcopy(
-            reference["Table"]["task_variation"]["support"]
-        )
+        layout["Table"]["task_variation"]["support"] = deepcopy(reference["Table"]["task_variation"]["support"])
     if task in NEW_CUBE_TASKS:
         variation = layout["Table"]["task_variation"]
         variation["fixture"] = deepcopy(reference["Table"]["task_variation"]["fixture"])
@@ -914,9 +904,7 @@ def generate_layout(reference, task, seed):
             )
         if task in (PEGGED_CUBE_TASK, PINNED_CUBE_TASK):
             factor = specs["large_cube"] / REFERENCE_CUBE_SIDE_M
-            variation["fixture"] = {
-                key: value * factor for key, value in variation["fixture"].items()
-            }
+            variation["fixture"] = {key: value * factor for key, value in variation["fixture"].items()}
     return layout
 
 
@@ -944,15 +932,9 @@ def target_mesh(variation):
                 ]
             )
             faces.extend(range(k, k + 4))
-            alternate = (
-                (i // 8 + j // 8) % 2
-                if variation["pattern"] == "checker"
-                else i // 8 % 2
-            )
+            alternate = (i // 8 + j // 8) % 2 if variation["pattern"] == "checker" else i // 8 % 2
             colors.append(
-                tuple(variation["target_color"])
-                if variation["pattern"] == "solid" or alternate
-                else (0.04, 0.04, 0.04)
+                tuple(variation["target_color"]) if variation["pattern"] == "solid" or alternate else (0.04, 0.04, 0.04)
             )
 
     def values(xs):

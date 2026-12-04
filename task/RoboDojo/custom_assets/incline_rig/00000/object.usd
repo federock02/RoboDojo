@@ -1,0 +1,108 @@
+#usda 1.0
+(
+    defaultPrim = "InclineRig"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+def Xform "InclineRig" (
+    prepend apiSchemas = ["PhysicsArticulationRootAPI", "PhysxArticulationAPI"]
+) {
+    bool physxArticulation:enabledSelfCollisions = false
+    def Xform "incline_base" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    ) {
+        float physics:mass = 20.0
+        def Cube "RampDeck" (
+            prepend apiSchemas = ["PhysicsCollisionAPI"]
+        ) {
+            double size = 1.0
+            float3 xformOp:translate = (0.000000, 0.000000, 0.000000)
+            float3 xformOp:rotateXYZ = (-14.000000, 0.000000, 0.000000)
+            float3 xformOp:scale = (0.500000, 0.500000, 0.018000)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+            color3f primvars:displayColor = [(0.390000, 0.270000, 0.170000)]
+            rel material:binding = </InclineRig/Looks/VisualMaterial>
+            rel material:binding:physics = </InclineRig/Looks/PhysicsMaterial>
+        }
+        def Cube "LeftRail" (
+            prepend apiSchemas = ["PhysicsCollisionAPI"]
+        ) {
+            double size = 1.0
+            float3 xformOp:translate = (-0.240000, 0.004355, 0.017465)
+            float3 xformOp:rotateXYZ = (-14.000000, 0.000000, 0.000000)
+            float3 xformOp:scale = (0.020000, 0.500000, 0.018000)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+            color3f primvars:displayColor = [(0.310000, 0.220000, 0.140000)]
+            rel material:binding = </InclineRig/Looks/VisualMaterial>
+            rel material:binding:physics = </InclineRig/Looks/PhysicsMaterial>
+        }
+        def Cube "RightRail" (
+            prepend apiSchemas = ["PhysicsCollisionAPI"]
+        ) {
+            double size = 1.0
+            float3 xformOp:translate = (0.240000, 0.004355, 0.017465)
+            float3 xformOp:rotateXYZ = (-14.000000, 0.000000, 0.000000)
+            float3 xformOp:scale = (0.020000, 0.500000, 0.018000)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+            color3f primvars:displayColor = [(0.310000, 0.220000, 0.140000)]
+            rel material:binding = </InclineRig/Looks/VisualMaterial>
+            rel material:binding:physics = </InclineRig/Looks/PhysicsMaterial>
+        }
+        def Cube "TargetMarker" (
+
+        ) {
+            double size = 1.0
+            float3 xformOp:translate = (0.000000, -0.143149, 0.045894)
+            float3 xformOp:rotateXYZ = (-14.000000, 0.000000, 0.000000)
+            float3 xformOp:scale = (0.140000, 0.140000, 0.001000)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+            color3f primvars:displayColor = [(0.180000, 0.820000, 0.280000)]
+            rel material:binding = </InclineRig/Looks/VisualMaterial>
+            rel material:binding:physics = </InclineRig/Looks/PhysicsMaterial>
+        }
+        def Cube "DownhillCatchBarrier" (
+            prepend apiSchemas = ["PhysicsCollisionAPI"]
+        ) {
+            double size = 1.0
+            float3 xformOp:translate = (0.000000, 0.295000, -0.014213)
+            float3 xformOp:rotateXYZ = (0.000000, 0.000000, 0.000000)
+            float3 xformOp:scale = (1.360000, 0.025000, 0.110000)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+            color3f primvars:displayColor = [(0.310000, 0.220000, 0.140000)]
+            rel material:binding = </InclineRig/Looks/VisualMaterial>
+            rel material:binding:physics = </InclineRig/Looks/PhysicsMaterial>
+        }
+    }
+    def PhysicsFixedJoint "WorldFixedJoint" {
+        rel physics:body1 = </InclineRig/incline_base>
+        point3f physics:localPos0 = (0, 0, 0)
+        point3f physics:localPos1 = (0, 0, 0)
+        quatf physics:localRot0 = (1, 0, 0, 0)
+        quatf physics:localRot1 = (1, 0, 0, 0)
+        bool physics:jointEnabled = true
+    }
+    def Scope "Looks" {
+        def Material "VisualMaterial" {
+            token outputs:surface.connect = </InclineRig/Looks/VisualMaterial/PreviewSurface.outputs:surface>
+            def Shader "PrimvarReader" {
+                uniform token info:id = "UsdPrimvarReader_float3"
+                token inputs:varname = "displayColor"
+                float3 outputs:result
+            }
+            def Shader "PreviewSurface" {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </InclineRig/Looks/VisualMaterial/PrimvarReader.outputs:result>
+                float inputs:roughness = 0.82
+                float inputs:metallic = 0.0
+                token outputs:surface
+            }
+        }
+        def Material "PhysicsMaterial" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        ) {
+            float physics:staticFriction = 0.65
+            float physics:dynamicFriction = 0.55
+            float physics:restitution = 0.0
+        }
+    }
+}

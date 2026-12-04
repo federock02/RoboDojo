@@ -1,0 +1,68 @@
+#usda 1.0
+( defaultPrim = "RetrievalChannel" metersPerUnit = 1 upAxis = "Z" )
+def Xform "RetrievalChannel" {
+    def Mesh "SideWallM0P082" (prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]) {
+        uniform token physics:approximation = "convexHull"
+        point3f[] points = [(-0.09, -0.17, 0.0), (-0.09, -0.17, 0.08), (-0.09, 0.17, 0.0), (-0.09, 0.17, 0.08), (-0.074, -0.17, 0.0), (-0.074, -0.17, 0.08), (-0.074, 0.17, 0.0), (-0.074, 0.17, 0.08)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 2, 3, 1, 4, 5, 7, 6, 0, 1, 5, 4, 2, 6, 7, 3, 0, 4, 6, 2, 1, 3, 7]
+        color3f[] primvars:displayColor = [(0.42, 0.45, 0.46)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "SideWall0P082" (prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]) {
+        uniform token physics:approximation = "convexHull"
+        point3f[] points = [(0.074, -0.17, 0.0), (0.074, -0.17, 0.08), (0.074, 0.17, 0.0), (0.074, 0.17, 0.08), (0.09, -0.17, 0.0), (0.09, -0.17, 0.08), (0.09, 0.17, 0.0), (0.09, 0.17, 0.08)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 2, 3, 1, 4, 5, 7, 6, 0, 1, 5, 4, 2, 6, 7, 3, 0, 4, 6, 2, 1, 3, 7]
+        color3f[] primvars:displayColor = [(0.42, 0.45, 0.46)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "RoofRailM0P05375" (prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]) {
+        uniform token physics:approximation = "convexHull"
+        point3f[] points = [(-0.09, -0.135, 0.129), (-0.09, -0.135, 0.141), (-0.09, 0.165, 0.129), (-0.09, 0.165, 0.141), (-0.0175, -0.135, 0.129), (-0.0175, -0.135, 0.141), (-0.0175, 0.165, 0.129), (-0.0175, 0.165, 0.141)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 2, 3, 1, 4, 5, 7, 6, 0, 1, 5, 4, 2, 6, 7, 3, 0, 4, 6, 2, 1, 3, 7]
+        color3f[] primvars:displayColor = [(0.42, 0.45, 0.46)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "RoofRail0P05375" (prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]) {
+        uniform token physics:approximation = "convexHull"
+        point3f[] points = [(0.0175, -0.135, 0.129), (0.0175, -0.135, 0.141), (0.0175, 0.165, 0.129), (0.0175, 0.165, 0.141), (0.09, -0.135, 0.129), (0.09, -0.135, 0.141), (0.09, 0.165, 0.129), (0.09, 0.165, 0.141)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 2, 3, 1, 4, 5, 7, 6, 0, 1, 5, 4, 2, 6, 7, 3, 0, 4, 6, 2, 1, 3, 7]
+        color3f[] primvars:displayColor = [(0.42, 0.45, 0.46)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "FrontStopLeft" (prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]) {
+        uniform token physics:approximation = "convexHull"
+        point3f[] points = [(-0.119, -0.172, 0.0), (-0.119, -0.172, 0.066), (-0.119, -0.158, 0.0), (-0.119, -0.158, 0.066), (-0.035, -0.172, 0.0), (-0.035, -0.172, 0.066), (-0.035, -0.158, 0.0), (-0.035, -0.158, 0.066)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 2, 3, 1, 4, 5, 7, 6, 0, 1, 5, 4, 2, 6, 7, 3, 0, 4, 6, 2, 1, 3, 7]
+        color3f[] primvars:displayColor = [(0.42, 0.45, 0.46)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "FrontStopRight" (prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]) {
+        uniform token physics:approximation = "convexHull"
+        point3f[] points = [(0.035, -0.172, 0.0), (0.035, -0.172, 0.066), (0.035, -0.158, 0.0), (0.035, -0.158, 0.066), (0.119, -0.172, 0.0), (0.119, -0.172, 0.066), (0.119, -0.158, 0.0), (0.119, -0.158, 0.066)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 2, 3, 1, 4, 5, 7, 6, 0, 1, 5, 4, 2, 6, 7, 3, 0, 4, 6, 2, 1, 3, 7]
+        color3f[] primvars:displayColor = [(0.42, 0.45, 0.46)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "RearStop" (prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]) {
+        uniform token physics:approximation = "convexHull"
+        point3f[] points = [(-0.09, 0.161, 0.0), (-0.09, 0.161, 0.06), (-0.09, 0.175, 0.0), (-0.09, 0.175, 0.06), (0.09, 0.161, 0.0), (0.09, 0.161, 0.06), (0.09, 0.175, 0.0), (0.09, 0.175, 0.06)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 2, 3, 1, 4, 5, 7, 6, 0, 1, 5, 4, 2, 6, 7, 3, 0, 4, 6, 2, 1, 3, 7]
+        color3f[] primvars:displayColor = [(0.42, 0.45, 0.46)]
+        uniform token subdivisionScheme = "none"
+    }
+    def Mesh "TrayFloor" (prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]) {
+        uniform token physics:approximation = "convexHull"
+        point3f[] points = [(-0.09, -0.17, 0.0), (-0.09, -0.17, 0.004), (-0.09, 0.17, 0.0), (-0.09, 0.17, 0.004), (0.09, -0.17, 0.0), (0.09, -0.17, 0.004), (0.09, 0.17, 0.0), (0.09, 0.17, 0.004)]
+        int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 2, 3, 1, 4, 5, 7, 6, 0, 1, 5, 4, 2, 6, 7, 3, 0, 4, 6, 2, 1, 3, 7]
+        color3f[] primvars:displayColor = [(0.52, 0.53, 0.52)]
+        uniform token subdivisionScheme = "none"
+    }
+}

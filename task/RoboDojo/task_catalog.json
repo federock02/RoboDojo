@@ -469,6 +469,61 @@
         "positive": "Seat the crossbar for pushing, move the cube to the target with the tool, release it, and return both arms home.",
         "hybrid": "Reposition the cube with a hand lift during a tool-assisted trajectory when reachable. Verify full success, tool contact progress and a recorded lift above 2 cm."
       }
+    },
+    "seesaw_balance": {
+      "source": "custom",
+      "family": "physical reasoning",
+      "subcategory": "seesaw balance",
+      "research_category": "mass and moment reasoning",
+      "physical_principles": [
+        "gravity",
+        "torque balance",
+        "rotational equilibrium"
+      ],
+      "acquisition_status": "pending_validation",
+      "evaluator_version": "custom-seesaw-balance-v1",
+      "controls": {
+        "object": "seesaw",
+        "negative": "Leave the beam at its unbalanced initial state, or place two or all four cubes on the marked positions. Measure the final beam angle and verify that the evaluator rejects the unbalanced arrangement.",
+        "positive": "Place three cubes on the marked balance positions, leave one cube available, allow the beam to settle, and return both arms home. Verify measured beam angle and occupied positions."
+      }
+    },
+    "incline_transport": {
+      "source": "custom",
+      "family": "physical reasoning",
+      "subcategory": "inclined transport",
+      "research_category": "gravity and surface interaction",
+      "physical_principles": [
+        "gravity",
+        "inclined plane",
+        "friction",
+        "contact stability"
+      ],
+      "acquisition_status": "pending_validation",
+      "evaluator_version": "custom-incline-transport-v1",
+      "controls": {
+        "object": "incline_cube",
+        "negative": "Leave the cube outside the green target and record its target-centre offset; if it slips downhill, verify the catch barrier keeps it on the tabletop for another attempt.",
+        "positive": "Move the cube uphill into the green target, leave it stably supported by the ramp, and return both arms home."
+      }
+    }
+  },
+  "tool_select_retrieval": {
+    "source": "custom",
+    "family": "tool use",
+    "subcategory": "guarded tool selection",
+    "research_category": "tool affordances and reachability",
+    "physical_principles": [
+      "geometric access",
+      "tool-object engagement",
+      "constrained retrieval"
+    ],
+    "acquisition_status": "pending_validation",
+    "evaluator_version": "custom-tool-select-retrieval-v1",
+    "controls": {
+      "object": "loop_package",
+      "negative": "Attempt retrieval with the paddle or direct gripper access; record package displacement and final target offsets.",
+      "positive": "Select an available tool, retrieve the loop-handled package from the guarded tray, place it fully within the target, and return both arms home."
     }
   }
 }

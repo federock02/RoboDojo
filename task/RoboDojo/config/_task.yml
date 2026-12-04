@@ -223,3 +223,15 @@ tasks:
   drawer_button_release:
     robot_config: "dual_x5_payload_limited"
     eval_nums: 1
+
+  seesaw_balance:
+    robot_config: "dual_x5_payload_limited"
+    eval_nums: 1
+
+  incline_transport:
+    robot_config: "dual_x5_payload_limited"
+    eval_nums: 1
+
+  tool_select_retrieval:
+    robot_config: "dual_x5_payload_limited"
+    eval_nums: 1

@@ -44,6 +44,10 @@ task/RoboDojo/custom_assets/l_tool/00000`.
 - `cube_transport_pinned`
 - `cube_transport_high_friction`
 
+### Balance task
+
+- `seesaw_balance`: a spring-centered beam begins tilted by a visible counterweight. Four equal cubes are available, with three marked slots on the opposite side. The beam's 0.30 kg mass has its center of mass 68 mm toward the counterweight; each 40 g cube placed at a slot has a 170 mm lever arm. Three cubes balance the beam; two or four leave it outside the 1.5-degree tolerance. The evaluator reports measured beam angle and occupied slots, and checks that both arms return home. Seeds 0–9 uniquely permute the starting cube positions without changing the balance geometry. Build the asset and layouts with `python scripts/custom_tasks/seesaw_balance.py`.
+
 ### Support-dependent and articulated mechanism tasks
 
 - `support_dependent_transport`: one large blue block supporting a smaller orange cube through free physical contact only, with two color-matched target zones. Evaluator `custom-support-drop-v1` requires both objects stably placed in their target zones, zero unsupported drop events across sampled physics steps, and arms returned home, without enforcing a fixed manipulation order.
@@ -97,3 +101,23 @@ default home tolerances for full credit. Each position coordinate may differ
 by at most 0.15 m and orientation by at most 20 degrees. Basket and cube
 evaluators with this requirement are identified as `custom-progress-home-v1`.
 Intermediate milestones retain their existing conditions and point values.
+
+## Incline transport
+
+`incline_transport` asks the agent to move one cube uphill along a fixed 14-degree ramp into a green target. Low side rails keep the cube on the ramp. A crosswise catch barrier spans nearly the full table width at the downhill end, just inside the far edge, so a cube that slips downhill remains on the table and can be retried. Ten seeded start offsets are available (0–9); the ramp and goal geometry remain fixed. The independent evaluator reports target-center error, cube-to-ramp clearance, and cube tilt relative to the ramp, and requires both arms to return home for full success.
+
+
+## tool_select_retrieval
+
+A loop-handled package rests in a guarded tabletop tray. A slim reaching hook and
+a broad silicone paddle are both available. The tray has a narrow roof slot and
+a front opening sized for the package. The hook can enter the slot and engage
+the package eyelet; the paddle face is too broad to enter. The agent receives
+no instruction naming the correct tool. Success requires measured package
+placement within the target and recorded package movement while the hook is in
+contact. The post-episode report includes target offsets and tool-contact
+measurements.
+
+Ten deterministic layouts (seeds 0-9) vary the package, candidate-tool and
+target positions slightly while preserving alignment with the tray and its
+access opening. The scene and evaluator are pending simulator validation.
