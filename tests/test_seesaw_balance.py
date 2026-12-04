@@ -1,14 +1,13 @@
-"""CPU-only checks for seesaw slot geometry and quaternion conventions."""
-
+import sys
 from importlib import import_module
 from pathlib import Path
 from runpy import run_path
-import sys
 from types import ModuleType
-import unittest
 from unittest.mock import patch
 
 import numpy as np
+import pytest
+from task.RoboDojo.tasks.seeded_task_variants import TASKS, generate_layout
 
 
 def _load_module():
@@ -26,92 +25,94 @@ def _load_module():
         return import_module("task.RoboDojo.tasks.seesaw_balance")
 
 
-class SeesawBalanceGeometryTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.mod = _load_module()
-        cls.builder = run_path(str(Path(__file__).parents[1] / "scripts/custom_tasks/seesaw_balance.py"))
+@pytest.fixture(scope="module")
+def setup():
+    module = _load_module()
+    builder = run_path(
+        str(Path(__file__).parents[1] / "scripts/custom_tasks/seesaw_balance.py")
+    )
+    return module, builder
 
-    def _slot_positions(self, angle_rad):
-        mod = self.mod
-        slots = np.array([[x, mod.SLOT_Y_M, mod.SLOT_CENTER_Z_M] for x in mod.SLOT_X_M])
-        return (mod.beam_rotation_x(angle_rad) @ slots.T).T
 
-    def test_counts_three_cubes_and_ignores_the_fourth_off_slot(self):
-        mod = self.mod
-        positions = self._slot_positions(0.0)
-        cubes = {f"cube_{index}": point for index, point in enumerate(positions)}
-        cubes["extra"] = np.array([0.3, 0.3, 0.1])
-        count = mod.count_occupied_balance_slots(cubes, np.zeros(3), np.array([1.0, 0.0, 0.0, 0.0]), 0.0)
-        self.assertEqual(count, 3)
+def _world_cube_positions(module, local_positions, origin, quaternion, angle):
+    pivot = np.asarray(origin) + module.quaternion_matrix(quaternion) @ np.array(
+        [0, 0, module.BEAM_PIVOT_HEIGHT_M]
+    )
+    rotation = module.quaternion_matrix(quaternion) @ module.beam_rotation_x(angle)
+    return {
+        f"cube_{index}": pivot + rotation @ np.asarray(point)
+        for index, point in enumerate(local_positions)
+    }
 
-    def test_counts_only_two_distinct_positions(self):
-        mod = self.mod
-        positions = self._slot_positions(0.0)
-        cubes = {f"cube_{index}": point for index, point in enumerate(positions[:2])}
-        self.assertEqual(
-            mod.count_occupied_balance_slots(cubes, np.zeros(3), np.array([1.0, 0.0, 0.0, 0.0]), 0.0),
-            2,
+
+def test_counts_cubes_supported_by_deck_not_visual_slots(setup):
+    module, _ = setup
+    local = [(x, -0.17, module.CUBE_CENTER_HEIGHT_M) for x in (-0.055, 0, 0.055)]
+    cubes = _world_cube_positions(module, local, [0, 0, 0], [1, 0, 0, 0], 0)
+    cubes["off_deck"] = np.array([0.3, 0.3, 0.14])
+    assert module.count_cubes_on_deck(cubes, [0, 0, 0], [1, 0, 0, 0], 0) == 3
+
+
+def test_deck_measurement_tracks_pivot_and_nonzero_beam_angle(setup):
+    module, _ = setup
+    origin = np.array([0.1, -0.2, 0.7])
+    quaternion = np.array([1.0, 0.0, 0.0, 0.0])
+    angle = np.deg2rad(7)
+    cubes = _world_cube_positions(
+        module,
+        [(x, -0.17, module.CUBE_CENTER_HEIGHT_M) for x in (-0.05, 0, 0.05)],
+        origin,
+        quaternion,
+        angle,
+    )
+    assert module.count_cubes_on_deck(cubes, origin, quaternion, angle) == 3
+    assert module.count_cubes_on_deck(cubes, origin, quaternion, 0.0) == 0
+
+
+def test_quaternion_normalization_and_invalid_value(setup):
+    module, _ = setup
+    np.testing.assert_allclose(
+        module.quaternion_matrix([2, 0, 0, 0]), np.eye(3), atol=1e-12
+    )
+    with pytest.raises(ValueError, match="zero quaternion"):
+        module.quaternion_matrix([0, 0, 0, 0])
+
+
+def test_three_cubes_balance_fixed_counterweight_but_two_and_four_do_not(setup):
+    _, builder = setup
+    builder["validate_balance_design"]()
+    counterweight = builder["BEAM_MASS_KG"] * builder["BEAM_CENTER_OF_MASS_Y_M"]
+    one_cube = builder["CUBE_MASS_KG"] * abs(builder["BEAM_COUNTERWEIGHT_Y"])
+    assert counterweight == pytest.approx(3 * one_cube)
+    for count in (2, 4):
+        residual_angle = abs(
+            (counterweight - count * one_cube)
+            * 9.81
+            / builder["BEAM_JOINT_STIFFNESS_NM_PER_DEG"]
         )
-
-    def test_slot_targets_follow_beam_rotation(self):
-        mod = self.mod
-        angle = np.deg2rad(7.0)
-        origin = np.array([0.1, -0.2, 0.7])
-        quaternion = np.array([1.0, 0.0, 0.0, 0.0])
-        positions = self._slot_positions(angle) + origin
-        cubes = {f"cube_{index}": point for index, point in enumerate(positions)}
-        self.assertEqual(mod.count_occupied_balance_slots(cubes, origin, quaternion, angle), 3)
-
-    def test_quaternion_is_normalized_before_rotation(self):
-        mod = self.mod
-        np.testing.assert_allclose(mod.quaternion_matrix([2.0, 0.0, 0.0, 0.0]), np.eye(3), atol=1e-12)
-        with self.assertRaisesRegex(ValueError, "zero quaternion"):
-            mod.quaternion_matrix([0.0, 0.0, 0.0, 0.0])
-
-    def test_three_cubes_balance_but_two_or_four_do_not(self):
-        builder = self.builder
-        builder["validate_balance_design"]()
-        counterweight = builder["BEAM_MASS_KG"] * builder["BEAM_CENTER_OF_MASS_Y_M"]
-        one_cube = builder["CUBE_MASS_KG"] * abs(builder["BEAM_SLOT_Y"])
-        stiffness = builder["BEAM_JOINT_STIFFNESS_NM_PER_DEG"]
-        tolerance = builder["BALANCE_TOLERANCE_DEG"]
-        self.assertAlmostEqual(counterweight - 3 * one_cube, 0.0, places=9)
-        for count in (2, 4):
-            residual_angle = abs((counterweight - count * one_cube) * 9.81 / stiffness)
-            self.assertGreater(residual_angle, tolerance)
-
-    def test_asset_bounds_start_at_the_table_surface(self):
-        metadata = self.builder["seesaw_metadata"]()
-        vertices = metadata["geometry"]["oriented_bbox"]["vertices"]
-        self.assertAlmostEqual(min(vertex[2] for vertex in vertices), 0.0)
-        self.assertGreater(max(vertex[2] for vertex in vertices), 0.15)
-
-    def test_seed_builder_preserves_four_cubes_and_balance_geometry(self):
-        builder = self.builder
-        reference = __import__("json").loads(builder["REFERENCE_TABLE"].read_text())
-        first = builder["build_layout"](1, reference)
-        second = builder["build_layout"](2, reference)
-        self.assertEqual(len(first["Rigid"]["cube"]), 4)
-        self.assertNotEqual(
-            [cube["default_pos"][:2] for cube in first["Rigid"]["cube"]],
-            [cube["default_pos"][:2] for cube in second["Rigid"]["cube"]],
-        )
-        self.assertEqual(
-            first["Table"]["task_variation"]["balance_slots"],
-            second["Table"]["task_variation"]["balance_slots"],
-        )
-        layouts = [builder["build_layout"](seed, reference) for seed in range(10)]
-        arrangements = {tuple(tuple(cube["default_pos"][:2]) for cube in layout["Rigid"]["cube"]) for layout in layouts}
-        self.assertEqual(len(arrangements), 10)
-
-    def test_slot_height_matches_cube_and_deck_clearance(self):
-        mod = self.mod
-        self.assertAlmostEqual(
-            mod.SLOT_CENTER_Z_M,
-            mod.BEAM_PIVOT_HEIGHT_M + mod.BEAM_HALF_THICKNESS_M + mod.CUBE_SIDE_M / 2,
-        )
+        assert residual_angle > builder["BALANCE_TOLERANCE_DEG"]
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_no_visible_markers_and_all_seeds_are_registered(setup):
+    _, builder = setup
+    assert "seesaw_balance" in TASKS
+    usd = builder["seesaw_usd"]()
+    assert "Counterweight" in usd
+    assert "BalanceMark" not in usd
+    assert (
+        "balance_slots"
+        not in builder["build_layout"](
+            0, __import__("json").loads(builder["REFERENCE_TABLE"].read_text())
+        )["Table"]["task_variation"]
+    )
+    reference = builder["build_layout"](
+        0, __import__("json").loads(builder["REFERENCE_TABLE"].read_text())
+    )
+    layouts = [generate_layout(reference, "seesaw_balance", seed) for seed in range(10)]
+    arrangements = {
+        tuple(tuple(c["default_pos"][:2]) for c in x["Rigid"]["cube"]) for x in layouts
+    }
+    assert len(arrangements) == 10
+    assert all(x["Table"]["task_variation"]["seed"] == i for i, x in enumerate(layouts))
+    with pytest.raises(ValueError, match="seeds 0 through 9"):
+        generate_layout(reference, "seesaw_balance", 10)

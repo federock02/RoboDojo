@@ -1,0 +1,67 @@
+Rigid:
+  -
+    common:
+      scale: [1.0, 1.0, 1.0]
+      physics:
+        type: rigid
+        mass: 0.12
+        static_friction: 0.55
+        dynamic_friction: 0.45
+        restitution: 0.0
+      relative_plane: Table
+      rotate_rand: false
+      margin: 0.0
+      visual: {}
+      xlim: [-0.34, 0.34]
+      ylim: [-0.10, -0.10]
+      zlim: [0.801, 0.801]
+    category:
+      - name: visual_pattern_cube
+        index: [0, 1, 2, 3]
+    select_mode:
+      nums: [4]
+      mode: unique
+      label: [target, distractor0, distractor1, distractor2]
+
+Geometry:
+  -
+    common:
+      scale: [1.0, 1.0, 1.0]
+      physics:
+        type: geometry
+        collision: true
+      relative_plane: Table
+      rotate_rand: false
+      margin: 0.0
+      visual: {}
+      xlim: [-0.40, -0.40]
+      ylim: [0.27, 0.27]
+      zlim: [0.765, 0.765]
+    category:
+      - name: visual_reference_card
+        index: [0, 1, 2, 3]
+    select_mode:
+      nums: [1]
+      mode: unique
+      label: [reference_card]
+
+  -
+    common:
+      scale: [1.0, 1.0, 1.0]
+      physics:
+        type: geometry
+        collision: true
+      relative_plane: Table
+      rotate_rand: false
+      margin: 0.0
+      visual: {}
+      xlim: [0.40, 0.40]
+      ylim: [0.27, 0.27]
+      zlim: [0.765, 0.765]
+    category:
+      - name: visual_match_tray
+        index: [0]
+    select_mode:
+      nums: [1]
+      mode: unique
+      label: [target_tray]

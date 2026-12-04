@@ -4,16 +4,18 @@ from __future__ import annotations
 
 import argparse
 import copy
-from itertools import permutations, product
 import json
 import math
-from pathlib import Path
 import shutil
+from itertools import permutations, product
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TASK = "seesaw_balance"
 ASSET_CATEGORY = "seesaw_rig"
-REFERENCE_TABLE = ROOT / "task/RoboDojo/custom_variant_reference_v1/support_dependent_transport.json"
+REFERENCE_TABLE = (
+    ROOT / "task/RoboDojo/custom_variant_reference_v1/support_dependent_transport.json"
+)
 
 TABLE_CENTER = (0.0, -0.05)
 TABLE_SIZE = (1.4, 1.1, 0.05)
@@ -26,12 +28,15 @@ BEAM_JOINT_STIFFNESS_NM_PER_DEG = 0.04
 BEAM_JOINT_DAMPING_NM_S_PER_DEG = 0.008
 BALANCE_TOLERANCE_DEG = 1.5
 BEAM_COUNTERWEIGHT_Y = 0.17
-BEAM_SLOT_X = (-0.055, 0.0, 0.055)
-BEAM_SLOT_Y = -0.17
 CUBE_SIDE = 0.05
 CUBE_MASS_KG = 0.04
 CUBE_START_POINTS = ((-0.27, -0.43), (-0.09, -0.43), (0.09, -0.43), (0.27, -0.43))
-CUBE_COLORS = ((0.12, 0.38, 0.92), (0.92, 0.18, 0.12), (0.12, 0.72, 0.26), (0.72, 0.18, 0.82))
+CUBE_COLORS = (
+    (0.12, 0.38, 0.92),
+    (0.92, 0.18, 0.12),
+    (0.12, 0.72, 0.26),
+    (0.72, 0.18, 0.82),
+)
 CUBE_LABELS = tuple(f"balance_cube_{index}" for index in range(1, 5))
 
 
@@ -59,10 +64,9 @@ def seesaw_usd() -> str:
     brown = (0.40, 0.27, 0.16)
     base_color = (0.28, 0.30, 0.32)
     weight_color = (0.92, 0.48, 0.08)
-    slot_color = (0.25, 0.72, 0.64)
-    base_shapes = _cube_prim("Foot", (0.16, 0.16, 0.018), (0.0, 0.0, 0.009), base_color) + _cube_prim(
-        "Pedestal", (0.065, 0.065, 0.082), (0.0, 0.0, 0.059), base_color
-    )
+    base_shapes = _cube_prim(
+        "Foot", (0.16, 0.16, 0.018), (0.0, 0.0, 0.009), base_color
+    ) + _cube_prim("Pedestal", (0.065, 0.065, 0.082), (0.0, 0.0, 0.059), base_color)
     beam_shapes = _cube_prim("Deck", BEAM_SIZE, (0.0, 0.0, 0.0), brown)
     beam_shapes += _cube_prim(
         "Counterweight",
@@ -70,14 +74,6 @@ def seesaw_usd() -> str:
         (0.0, BEAM_COUNTERWEIGHT_Y, 0.028),
         weight_color,
     )
-    for index, x in enumerate(BEAM_SLOT_X, start=1):
-        beam_shapes += _cube_prim(
-            f"BalanceMark{index}",
-            (0.049, 0.049, 0.0006),
-            (x, BEAM_SLOT_Y, BEAM_SIZE[2] / 2 + 0.0003),
-            slot_color,
-            collidable=False,
-        )
     return (
         '#usda 1.0\n(\n    defaultPrim = "SeesawRig"\n    metersPerUnit = 1\n    upAxis = "Z"\n)\n'
         'def Xform "SeesawRig" (\n'
@@ -215,7 +211,10 @@ def table_top() -> float:
 def build_layout(seed: int, base: dict) -> dict:
     if not 0 <= seed <= 9:
         raise ValueError("seesaw_balance supports seeds 0 through 9")
-    layout = {key: copy.deepcopy(base[key]) for key in ("Room", "Table", "Ground", "Background")}
+    layout = {
+        key: copy.deepcopy(base[key])
+        for key in ("Room", "Table", "Ground", "Background")
+    }
     table = layout["Table"]
     table["scale"] = list(TABLE_SIZE)
     table["default_pos"] = [TABLE_CENTER[0], TABLE_CENTER[1], TABLE_CENTER_Z]
@@ -224,7 +223,6 @@ def build_layout(seed: int, base: dict) -> dict:
         "version": 1,
         "task": TASK,
         "seed": seed,
-        "balance_slots": [[x, BEAM_SLOT_Y, BEAM_PIVOT_HEIGHT + BEAM_SIZE[2] / 2 + CUBE_SIDE / 2] for x in BEAM_SLOT_X],
         "cube_side_m": CUBE_SIDE,
         "cube_mass_kg": CUBE_MASS_KG,
         "beam_angle_tolerance_deg": BALANCE_TOLERANCE_DEG,
@@ -233,7 +231,9 @@ def build_layout(seed: int, base: dict) -> dict:
     layout["Rigid"] = {
         "cube": [
             _rigid_cube(label, point, color)
-            for label, point, color in zip(CUBE_LABELS, starts, CUBE_COLORS, strict=True)
+            for label, point, color in zip(
+                CUBE_LABELS, starts, CUBE_COLORS, strict=True
+            )
         ]
     }
     position = [TABLE_CENTER[0], TABLE_CENTER[1], table_top()]
@@ -269,7 +269,7 @@ def build_layout(seed: int, base: dict) -> dict:
 
 def validate_balance_design() -> None:
     counterweight_moment_kg_m = BEAM_MASS_KG * BEAM_CENTER_OF_MASS_Y_M
-    one_cube_moment_kg_m = CUBE_MASS_KG * abs(BEAM_SLOT_Y)
+    one_cube_moment_kg_m = CUBE_MASS_KG * abs(BEAM_COUNTERWEIGHT_Y)
     if not math.isclose(
         counterweight_moment_kg_m,
         3 * one_cube_moment_kg_m,
@@ -278,10 +278,14 @@ def validate_balance_design() -> None:
     ):
         raise ValueError("three cubes must balance the seesaw counterweight")
     for count in (2, 4):
-        residual_torque_nm = (counterweight_moment_kg_m - count * one_cube_moment_kg_m) * 9.81
+        residual_torque_nm = (
+            counterweight_moment_kg_m - count * one_cube_moment_kg_m
+        ) * 9.81
         residual_angle_deg = abs(residual_torque_nm) / BEAM_JOINT_STIFFNESS_NM_PER_DEG
         if residual_angle_deg <= BALANCE_TOLERANCE_DEG:
-            raise ValueError(f"{count} cubes would meet the level tolerance ({residual_angle_deg:.3f} deg)")
+            raise ValueError(
+                f"{count} cubes would meet the level tolerance ({residual_angle_deg:.3f} deg)"
+            )
 
 
 def write_all(root: Path = ROOT) -> list[Path]:
@@ -303,10 +307,18 @@ def write_all(root: Path = ROOT) -> list[Path]:
     reference_dir.mkdir(parents=True, exist_ok=True)
     reference_path = reference_dir / f"{TASK}.json"
     reference_path.write_text(json.dumps(reference, indent=2) + "\n")
-    written = [usd, metadata, runtime / usd.name, runtime / metadata.name, reference_path]
+    written = [
+        usd,
+        metadata,
+        runtime / usd.name,
+        runtime / metadata.name,
+        reference_path,
+    ]
     for seed in range(10):
         seed_layout = build_layout(seed, base)
-        path = root / "Assets/Eval_Layout/RoboDojo/arx_x5" / str(seed) / f"{TASK}_0.json"
+        path = (
+            root / "Assets/Eval_Layout/RoboDojo/arx_x5" / str(seed) / f"{TASK}_0.json"
+        )
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(seed_layout, indent=2) + "\n")
         written.append(path)

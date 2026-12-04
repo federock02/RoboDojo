@@ -484,14 +484,14 @@
       "evaluator_version": "custom-seesaw-balance-v1",
       "controls": {
         "object": "seesaw",
-        "negative": "Leave the beam at its unbalanced initial state, or place two or all four cubes on the marked positions. Measure the final beam angle and verify that the evaluator rejects the unbalanced arrangement.",
-        "positive": "Place three cubes on the marked balance positions, leave one cube available, allow the beam to settle, and return both arms home. Verify measured beam angle and occupied positions."
+        "negative": "Leave the beam unbalanced or place an incorrect number of cubes. Measure the final beam angle and actual cube count on the beam.",
+        "positive": "Use the available cubes to balance the fixed counterweight, allow the beam to settle, and return both arms home. Measure the beam angle and cubes resting on the deck."
       }
     },
     "incline_transport": {
       "source": "custom",
       "family": "physical reasoning",
-      "subcategory": "inclined transport",
+      "subcategory": "alternating left-right incline transport",
       "research_category": "gravity and surface interaction",
       "physical_principles": [
         "gravity",
@@ -503,8 +503,26 @@
       "evaluator_version": "custom-incline-transport-v1",
       "controls": {
         "object": "incline_cube",
-        "negative": "Leave the cube outside the green target and record its target-centre offset; if it slips downhill, verify the catch barrier keeps it on the tabletop for another attempt.",
-        "positive": "Move the cube uphill into the green target, leave it stably supported by the ramp, and return both arms home."
+        "negative": "Leave the cube outside the green target and record its measured target-centre offset; the downhill barrier keeps it on the table if it slides.",
+        "positive": "Move the cube uphill across the low-friction ramp into the high-friction target pad, leave it supported, and return both arms home."
+      }
+    },
+    "visual_match_and_place": {
+      "source": "custom",
+      "family": "visual reasoning",
+      "subcategory": "visual pattern matching",
+      "research_category": "visual identity and placement",
+      "physical_principles": [
+        "visual discrimination",
+        "object transport",
+        "spatial placement"
+      ],
+      "acquisition_status": "pending_validation",
+      "evaluator_version": "custom-visual-match-and-place-v1",
+      "controls": {
+        "object": "patterned cube",
+        "negative": "Place a nonmatching patterned cube in the tray and record pattern identity and placement offsets.",
+        "positive": "Compare the reference card with the available patterned cubes, place the matching cube in the tray, leave distractors on the table, and return both arms home."
       }
     }
   },

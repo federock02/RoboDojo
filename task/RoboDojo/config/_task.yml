@@ -235,3 +235,7 @@ tasks:
   tool_select_retrieval:
     robot_config: "dual_x5_payload_limited"
     eval_nums: 1
+
+  visual_match_and_place:
+    robot_config: "dual_x5_payload_limited"
+    eval_nums: 10

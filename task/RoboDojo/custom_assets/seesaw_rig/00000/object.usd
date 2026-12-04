@@ -68,36 +68,6 @@ def Xform "SeesawRig" (
             color3f primvars:displayColor = [(0.920000, 0.480000, 0.080000)]
             rel material:binding = </SeesawRig/Looks/SeesawMaterial>
         }
-        def Cube "BalanceMark1" (
-
-        ) {
-            double size = 1.0
-            float3 xformOp:translate = (-0.055000, -0.170000, 0.012800)
-            float3 xformOp:scale = (0.049000, 0.049000, 0.000600)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-            color3f primvars:displayColor = [(0.250000, 0.720000, 0.640000)]
-            rel material:binding = </SeesawRig/Looks/SeesawMaterial>
-        }
-        def Cube "BalanceMark2" (
-
-        ) {
-            double size = 1.0
-            float3 xformOp:translate = (0.000000, -0.170000, 0.012800)
-            float3 xformOp:scale = (0.049000, 0.049000, 0.000600)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-            color3f primvars:displayColor = [(0.250000, 0.720000, 0.640000)]
-            rel material:binding = </SeesawRig/Looks/SeesawMaterial>
-        }
-        def Cube "BalanceMark3" (
-
-        ) {
-            double size = 1.0
-            float3 xformOp:translate = (0.055000, -0.170000, 0.012800)
-            float3 xformOp:scale = (0.049000, 0.049000, 0.000600)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-            color3f primvars:displayColor = [(0.250000, 0.720000, 0.640000)]
-            rel material:binding = </SeesawRig/Looks/SeesawMaterial>
-        }
     }
     def PhysicsRevoluteJoint "seesaw_joint" (
         prepend apiSchemas = ["PhysicsDriveAPI:angular"]

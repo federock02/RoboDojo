@@ -1,0 +1,68 @@
+#usda 1.0
+(
+    defaultPrim = "VisualMatchTray"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+def Xform "VisualMatchTray" () {
+    def Scope "Looks" {
+    def Material "floor" {
+        token outputs:surface.connect = </VisualMatchTray/Looks/floor/Shader.outputs:surface>
+        def Shader "Shader" {
+            uniform token info:id = "UsdPreviewSurface"
+            color3f inputs:diffuseColor = (0.220000, 0.680000, 0.360000)
+            float inputs:roughness = 0.72
+            token outputs:surface
+        }
+    }
+    def Material "wall" {
+        token outputs:surface.connect = </VisualMatchTray/Looks/wall/Shader.outputs:surface>
+        def Shader "Shader" {
+            uniform token info:id = "UsdPreviewSurface"
+            color3f inputs:diffuseColor = (0.250000, 0.340000, 0.400000)
+            float inputs:roughness = 0.72
+            token outputs:surface
+        }
+    }
+    }
+    def Cube "TrayFloor" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+        double size = 1.0
+        float3 xformOp:translate = (0.000000, 0.000000, 0.003000)
+        float3 xformOp:scale = (0.150000, 0.150000, 0.006000)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f primvars:displayColor = [(0.220000, 0.680000, 0.360000)]
+        rel material:binding = </VisualMatchTray/Looks/floor>
+    }
+    def Cube "WallLeft" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+        double size = 1.0
+        float3 xformOp:translate = (-0.069000, 0.000000, 0.015000)
+        float3 xformOp:scale = (0.012000, 0.150000, 0.018000)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f primvars:displayColor = [(0.250000, 0.340000, 0.400000)]
+        rel material:binding = </VisualMatchTray/Looks/wall>
+    }
+    def Cube "WallRight" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+        double size = 1.0
+        float3 xformOp:translate = (0.069000, 0.000000, 0.015000)
+        float3 xformOp:scale = (0.012000, 0.150000, 0.018000)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f primvars:displayColor = [(0.250000, 0.340000, 0.400000)]
+        rel material:binding = </VisualMatchTray/Looks/wall>
+    }
+    def Cube "WallNear" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+        double size = 1.0
+        float3 xformOp:translate = (0.000000, -0.069000, 0.015000)
+        float3 xformOp:scale = (0.126000, 0.012000, 0.018000)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f primvars:displayColor = [(0.250000, 0.340000, 0.400000)]
+        rel material:binding = </VisualMatchTray/Looks/wall>
+    }
+    def Cube "WallFar" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+        double size = 1.0
+        float3 xformOp:translate = (0.000000, 0.069000, 0.015000)
+        float3 xformOp:scale = (0.126000, 0.012000, 0.018000)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f primvars:displayColor = [(0.250000, 0.340000, 0.400000)]
+        rel material:binding = </VisualMatchTray/Looks/wall>
+    }
+}

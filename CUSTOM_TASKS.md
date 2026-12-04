@@ -46,7 +46,7 @@ task/RoboDojo/custom_assets/l_tool/00000`.
 
 ### Balance task
 
-- `seesaw_balance`: a spring-centered beam begins tilted by a visible counterweight. Four equal cubes are available, with three marked slots on the opposite side. The beam's 0.30 kg mass has its center of mass 68 mm toward the counterweight; each 40 g cube placed at a slot has a 170 mm lever arm. Three cubes balance the beam; two or four leave it outside the 1.5-degree tolerance. The evaluator reports measured beam angle and occupied slots, and checks that both arms return home. Seeds 0–9 uniquely permute the starting cube positions without changing the balance geometry. Build the asset and layouts with `python scripts/custom_tasks/seesaw_balance.py`.
+- `seesaw_balance`: A spring-centered beam begins tilted by a fixed, visible counterweight. Four equal cubes are available; there are no placement marks, so the agent must infer where and how many cubes balance the beam. Three cubes on the opposite side counter the beam's fixed moment. The evaluator measures cubes actually resting on the beam and its final angle (within 1.5 degrees of level), and checks that both arms return home. Seeds 0–9 vary the starting cube arrangement without changing the balance geometry. Build the asset and layouts with `python scripts/custom_tasks/seesaw_balance.py`.
 
 ### Support-dependent and articulated mechanism tasks
 
@@ -104,7 +104,7 @@ Intermediate milestones retain their existing conditions and point values.
 
 ## Incline transport
 
-`incline_transport` asks the agent to move one cube uphill along a fixed 14-degree ramp into a green target. Low side rails keep the cube on the ramp. A crosswise catch barrier spans nearly the full table width at the downhill end, just inside the far edge, so a cube that slips downhill remains on the table and can be retried. Ten seeded start offsets are available (0–9); the ramp and goal geometry remain fixed. The independent evaluator reports target-center error, cube-to-ramp clearance, and cube tilt relative to the ramp, and requires both arms to return home for full success.
+`incline_transport` asks the agent to move one cube uphill along an 18-degree ramp into a green high-friction pad. The ramp, rails and catch barrier use low-friction materials; only the target pad is high-friction. A barrier catches a cube that slips downhill so it remains on the table and can be retried. Seeds 0–9 alternate the slope direction between left-to-right and right-to-left, and vary the cube's starting position. The independent evaluator reports target-center error, cube-to-ramp clearance, and cube tilt relative to the ramp, and requires both arms to return home for full success.
 
 
 ## tool_select_retrieval
@@ -121,3 +121,10 @@ measurements.
 Ten deterministic layouts (seeds 0-9) vary the package, candidate-tool and
 target positions slightly while preserving alignment with the tray and its
 access opening. The scene and evaluator are pending simulator validation.
+
+## Visual match and place
+
+visual_match_and_place presents a physical reference card with a four-square color arrangement and four same-size patterned blocks. The instruction asks the agent to compare the patterns, place the matching block in the green tray, leave the distractors on the table, and return both arms home. The target identity is used only by the evaluator; the prompt does not identify the matching block.
+
+Seeds 0–9 vary the reference pattern, matching block position, object positions, and reference/tray positions. All layouts use the same four distinct patterns and stable tabletop geometry. The evaluator reports measured X/Y placement offsets, resting-height error, and the count of nonmatching blocks inside the tray. Build its local-preview-material assets and seeded layouts with python scripts/custom_tasks/visual_match_and_place.py.
+The CPU geometry and seed checks pass; simulator reset and rendered-scene validation are pending.

@@ -4,15 +4,16 @@ from __future__ import annotations
 
 import argparse
 import copy
-from itertools import product
 import json
 import math
-from pathlib import Path
 import shutil
 import sys
+from itertools import product
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from task.RoboDojo.tasks.incline_geometry import seeded_incline_pose
 from task.RoboDojo.tasks.seeded_task_variants import (
     INCLINE_START_X_OFFSETS_M,
     generate_layout,
@@ -20,7 +21,9 @@ from task.RoboDojo.tasks.seeded_task_variants import (
 
 TASK = "incline_transport"
 ASSET_CATEGORY = "incline_rig"
-REFERENCE_TABLE = ROOT / "task/RoboDojo/custom_variant_reference_v1/support_dependent_transport.json"
+REFERENCE_TABLE = (
+    ROOT / "task/RoboDojo/custom_variant_reference_v1/support_dependent_transport.json"
+)
 TABLE_CENTER = (0.0, -0.05)
 TABLE_SIZE = (1.4, 1.1, 0.05)
 TABLE_CENTER_Z = 0.74
@@ -28,7 +31,7 @@ TABLE_TOP_Z = TABLE_CENTER_Z + TABLE_SIZE[2] / 2
 RAMP_LENGTH_M = 0.50
 RAMP_WIDTH_M = 0.50
 RAMP_THICKNESS_M = 0.018
-RAMP_ANGLE_DEG = -14.0
+RAMP_ANGLE_DEG = -18.0
 RAMP_CENTER = (0.0, 0.185)
 RAMP_ANGLE_RAD = math.radians(RAMP_ANGLE_DEG)
 RAIL_WIDTH_M = 0.020
@@ -41,8 +44,12 @@ TARGET_LOCAL_X_M = 0.0
 TARGET_LOCAL_Y_M = -0.15
 TARGET_SIDE_M = 0.14
 TARGET_CENTER_TOLERANCE_M = (TARGET_SIDE_M - CUBE_SIDE_M) / 2.0
-TARGET_MARKER_THICKNESS_M = 0.001
-BARRIER_WIDTH_M = 1.36
+TARGET_PAD_THICKNESS_M = 0.001
+RAMP_STATIC_FRICTION = 0.02
+RAMP_DYNAMIC_FRICTION = 0.01
+TARGET_STATIC_FRICTION = 1.5
+TARGET_DYNAMIC_FRICTION = 1.2
+BARRIER_WIDTH_M = RAMP_WIDTH_M + 0.04
 BARRIER_DEPTH_M = 0.025
 BARRIER_HEIGHT_M = 0.11
 BARRIER_EDGE_CLEARANCE_M = 0.0075
@@ -66,16 +73,11 @@ def ramp_root_position():
 
 
 def barrier_geometry():
-    table_far_edge = TABLE_CENTER[1] + TABLE_SIZE[1] / 2
-    center_y = table_far_edge - BARRIER_DEPTH_M / 2 - BARRIER_EDGE_CLEARANCE_M
-    outer_y = center_y + BARRIER_DEPTH_M / 2
-    side_clearance = (TABLE_SIZE[0] - BARRIER_WIDTH_M) / 2
+    local_center_y = RAMP_LENGTH_M / 2 + BARRIER_EDGE_CLEARANCE_M + BARRIER_DEPTH_M / 2
     return {
-        "center_y_m": center_y,
-        "local_center_y_m": center_y - RAMP_CENTER[1],
-        "outer_y_m": outer_y,
-        "table_far_edge_m": table_far_edge,
-        "side_clearance_m": side_clearance,
+        "local_center_y_m": local_center_y,
+        "local_outer_y_m": local_center_y + BARRIER_DEPTH_M / 2,
+        "side_clearance_m": (BARRIER_WIDTH_M - RAMP_WIDTH_M) / 2,
     }
 
 
@@ -83,8 +85,15 @@ def _tuple(values):
     return "(" + ", ".join(f"{float(value):.6f}" for value in values) + ")"
 
 
-def _cube_prim(name, size, center, color, *, collidable=True, angle_deg=0.0):
+def _cube_prim(
+    name, size, center, color, *, collidable=True, angle_deg=0.0, target_pad=False
+):
     api = 'prepend apiSchemas = ["PhysicsCollisionAPI"]' if collidable else ""
+    physics_binding = (
+        "            rel material:binding:physics = </InclineRig/Looks/TargetPhysicsMaterial>\n"
+        if target_pad
+        else "            rel material:binding:physics = </InclineRig/Looks/PhysicsMaterial>\n"
+    )
     return (
         f'        def Cube "{name}" (\n            {api}\n        ) {{\n'
         "            double size = 1.0\n"
@@ -94,8 +103,8 @@ def _cube_prim(name, size, center, color, *, collidable=True, angle_deg=0.0):
         '            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]\n'
         f"            color3f primvars:displayColor = [{_tuple(color)}]\n"
         "            rel material:binding = </InclineRig/Looks/VisualMaterial>\n"
-        "            rel material:binding:physics = </InclineRig/Looks/PhysicsMaterial>\n"
-        "        }\n"
+        + physics_binding
+        + "        }\n"
     )
 
 
@@ -104,7 +113,11 @@ def incline_usd():
     rail_color = (0.31, 0.22, 0.14)
     target_green = (0.18, 0.82, 0.28)
     pieces = _cube_prim(
-        "RampDeck", (RAMP_WIDTH_M, RAMP_LENGTH_M, RAMP_THICKNESS_M), (0.0, 0.0, 0.0), brown, angle_deg=RAMP_ANGLE_DEG
+        "RampDeck",
+        (RAMP_WIDTH_M, RAMP_LENGTH_M, RAMP_THICKNESS_M),
+        (0.0, 0.0, 0.0),
+        brown,
+        angle_deg=RAMP_ANGLE_DEG,
     )
     rail_x = RAMP_WIDTH_M / 2 - RAIL_WIDTH_M / 2
     rail_z = RAMP_THICKNESS_M / 2 + RAIL_HEIGHT_M / 2
@@ -116,21 +129,33 @@ def incline_usd():
             rail_color,
             angle_deg=RAMP_ANGLE_DEG,
         )
-    marker_center = rotate_x(
-        (TARGET_LOCAL_X_M, TARGET_LOCAL_Y_M, RAMP_THICKNESS_M / 2 + TARGET_MARKER_THICKNESS_M / 2 + 0.0004)
+    target_center = rotate_x(
+        (
+            TARGET_LOCAL_X_M,
+            TARGET_LOCAL_Y_M,
+            RAMP_THICKNESS_M / 2 + TARGET_PAD_THICKNESS_M / 2,
+        )
     )
     pieces += _cube_prim(
-        "TargetMarker",
-        (TARGET_SIDE_M, TARGET_SIDE_M, TARGET_MARKER_THICKNESS_M),
-        marker_center,
+        "HighFrictionTargetPad",
+        (TARGET_SIDE_M, TARGET_SIDE_M, TARGET_PAD_THICKNESS_M),
+        target_center,
         target_green,
-        collidable=False,
+        collidable=True,
         angle_deg=RAMP_ANGLE_DEG,
+        target_pad=True,
     )
-    root_x, root_y, root_z = ramp_root_position()
-    barrier = (0.0, barrier_geometry()["local_center_y_m"], TABLE_TOP_Z + BARRIER_HEIGHT_M / 2 - root_z)
+    _, _, root_z = ramp_root_position()
+    barrier = (
+        0.0,
+        barrier_geometry()["local_center_y_m"],
+        TABLE_TOP_Z + BARRIER_HEIGHT_M / 2 - root_z,
+    )
     pieces += _cube_prim(
-        "DownhillCatchBarrier", (BARRIER_WIDTH_M, BARRIER_DEPTH_M, BARRIER_HEIGHT_M), barrier, rail_color
+        "DownhillCatchBarrier",
+        (BARRIER_WIDTH_M, BARRIER_DEPTH_M, BARRIER_HEIGHT_M),
+        barrier,
+        rail_color,
     )
     return (
         '#usda 1.0\n(\n    defaultPrim = "InclineRig"\n    metersPerUnit = 1\n    upAxis = "Z"\n)\n'
@@ -173,8 +198,15 @@ def incline_usd():
         '        def Material "PhysicsMaterial" (\n'
         '            prepend apiSchemas = ["PhysicsMaterialAPI"]\n'
         "        ) {\n"
-        "            float physics:staticFriction = 0.65\n"
-        "            float physics:dynamicFriction = 0.55\n"
+        f"            float physics:staticFriction = {RAMP_STATIC_FRICTION}\n"
+        f"            float physics:dynamicFriction = {RAMP_DYNAMIC_FRICTION}\n"
+        "            float physics:restitution = 0.0\n"
+        "        }\n"
+        '        def Material "TargetPhysicsMaterial" (\n'
+        '            prepend apiSchemas = ["PhysicsMaterialAPI"]\n'
+        "        ) {\n"
+        f"            float physics:staticFriction = {TARGET_STATIC_FRICTION}\n"
+        f"            float physics:dynamicFriction = {TARGET_DYNAMIC_FRICTION}\n"
         "            float physics:restitution = 0.0\n"
         "        }\n"
         "    }\n}\n"
@@ -188,7 +220,9 @@ def _rotated_box_vertices(size, center, angle_deg):
     vertices = []
     for sx, sy, sz in product((-1.0, 1.0), repeat=3):
         x, y, z = sx * half[0], sy * half[1], sz * half[2]
-        vertices.append([center[0] + x, center[1] + c * y - s * z, center[2] + s * y + c * z])
+        vertices.append(
+            [center[0] + x, center[1] + c * y - s * z, center[2] + s * y + c * z]
+        )
     return vertices
 
 
@@ -196,25 +230,59 @@ def incline_metadata():
     rail_x = RAMP_WIDTH_M / 2 - RAIL_WIDTH_M / 2
     rail_z = RAMP_THICKNESS_M / 2 + RAIL_HEIGHT_M / 2
     marker_center = rotate_x(
-        (TARGET_LOCAL_X_M, TARGET_LOCAL_Y_M, RAMP_THICKNESS_M / 2 + TARGET_MARKER_THICKNESS_M / 2 + 0.0004)
+        (
+            TARGET_LOCAL_X_M,
+            TARGET_LOCAL_Y_M,
+            RAMP_THICKNESS_M / 2 + TARGET_PAD_THICKNESS_M / 2,
+        )
     )
     root_z = ramp_root_position()[2]
-    barrier_center = (0.0, barrier_geometry()["local_center_y_m"], TABLE_TOP_Z + BARRIER_HEIGHT_M / 2 - root_z)
+    barrier_center = (
+        0.0,
+        barrier_geometry()["local_center_y_m"],
+        TABLE_TOP_Z + BARRIER_HEIGHT_M / 2 - root_z,
+    )
     features = [
-        ((RAMP_WIDTH_M, RAMP_LENGTH_M, RAMP_THICKNESS_M), (0.0, 0.0, 0.0), RAMP_ANGLE_DEG),
-        ((RAIL_WIDTH_M, RAMP_LENGTH_M, RAIL_HEIGHT_M), rotate_x((-rail_x, 0.0, rail_z)), RAMP_ANGLE_DEG),
-        ((RAIL_WIDTH_M, RAMP_LENGTH_M, RAIL_HEIGHT_M), rotate_x((rail_x, 0.0, rail_z)), RAMP_ANGLE_DEG),
-        ((TARGET_SIDE_M, TARGET_SIDE_M, TARGET_MARKER_THICKNESS_M), marker_center, RAMP_ANGLE_DEG),
+        (
+            (RAMP_WIDTH_M, RAMP_LENGTH_M, RAMP_THICKNESS_M),
+            (0.0, 0.0, 0.0),
+            RAMP_ANGLE_DEG,
+        ),
+        (
+            (RAIL_WIDTH_M, RAMP_LENGTH_M, RAIL_HEIGHT_M),
+            rotate_x((-rail_x, 0.0, rail_z)),
+            RAMP_ANGLE_DEG,
+        ),
+        (
+            (RAIL_WIDTH_M, RAMP_LENGTH_M, RAIL_HEIGHT_M),
+            rotate_x((rail_x, 0.0, rail_z)),
+            RAMP_ANGLE_DEG,
+        ),
+        (
+            (TARGET_SIDE_M, TARGET_SIDE_M, TARGET_PAD_THICKNESS_M),
+            marker_center,
+            RAMP_ANGLE_DEG,
+        ),
         ((BARRIER_WIDTH_M, BARRIER_DEPTH_M, BARRIER_HEIGHT_M), barrier_center, 0.0),
     ]
-    points = [point for size, center, angle in features for point in _rotated_box_vertices(size, center, angle)]
+    points = [
+        point
+        for size, center, angle in features
+        for point in _rotated_box_vertices(size, center, angle)
+    ]
     lower = [min(p[axis] for p in points) for axis in range(3)]
     upper = [max(p[axis] for p in points) for axis in range(3)]
     extents = [upper[i] - lower[i] for i in range(3)]
-    vertices = [[x, y, z] for x, y, z in product(*[(lower[i], upper[i]) for i in range(3)])]
+    vertices = [
+        [x, y, z] for x, y, z in product(*[(lower[i], upper[i]) for i in range(3)])
+    ]
     bounds = {"extents": extents, "vertices": vertices}
     return {
-        "physics": {"mass": RAMP_MASS_KG, "friction": 0.65, "size": extents},
+        "physics": {
+            "mass": RAMP_MASS_KG,
+            "friction": RAMP_STATIC_FRICTION,
+            "size": extents,
+        },
         "geometry": {
             "aligned_bbox": bounds,
             "oriented_bbox": bounds,
@@ -227,6 +295,10 @@ def incline_metadata():
             "functional": {
                 "incline": {
                     "slope_deg": abs(RAMP_ANGLE_DEG),
+                    "ramp_static_friction": RAMP_STATIC_FRICTION,
+                    "ramp_dynamic_friction": RAMP_DYNAMIC_FRICTION,
+                    "target_static_friction": TARGET_STATIC_FRICTION,
+                    "target_dynamic_friction": TARGET_DYNAMIC_FRICTION,
                     "goal_local_xy_m": [TARGET_LOCAL_X_M, TARGET_LOCAL_Y_M],
                     "downhill_barrier": True,
                 }
@@ -238,9 +310,16 @@ def incline_metadata():
 def build_layout(seed: int, base: dict) -> dict:
     if not 0 <= seed <= 9:
         raise ValueError("incline_transport supports seeds 0 through 9")
-    layout = {key: copy.deepcopy(base[key]) for key in ("Room", "Table", "Ground", "Background")}
+    layout = {
+        key: copy.deepcopy(base[key])
+        for key in ("Room", "Table", "Ground", "Background")
+    }
     table = layout["Table"]
-    table.update(scale=list(TABLE_SIZE), default_pos=[*TABLE_CENTER, TABLE_CENTER_Z], default_ori=[1.0, 0.0, 0.0, 0.0])
+    table.update(
+        scale=list(TABLE_SIZE),
+        default_pos=[*TABLE_CENTER, TABLE_CENTER_Z],
+        default_ori=[1.0, 0.0, 0.0, 0.0],
+    )
     x_start = CUBE_START_X_OFFSETS_M[seed]
     table["task_variation"] = {
         "version": 1,
@@ -255,6 +334,19 @@ def build_layout(seed: int, base: dict) -> dict:
         "downhill_barrier": barrier_geometry(),
     }
     root_position = list(ramp_root_position())
+    root_orientation, cube_position, cube_quaternion, yaw_deg = seeded_incline_pose(
+        seed,
+        root_position,
+        x_start,
+        CUBE_START_Y_M,
+        ramp_thickness_m=RAMP_THICKNESS_M,
+        cube_side_m=CUBE_SIDE_M,
+        ramp_angle_deg=RAMP_ANGLE_DEG,
+    )
+    layout["Table"]["task_variation"].update(
+        ramp_yaw_deg=yaw_deg,
+        slope_direction="left_to_right" if yaw_deg > 0 else "right_to_left",
+    )
     layout["Articulation"] = {
         ASSET_CATEGORY: [
             {
@@ -264,7 +356,7 @@ def build_layout(seed: int, base: dict) -> dict:
                 "xlim": [root_position[0], root_position[0]],
                 "ylim": [root_position[1], root_position[1]],
                 "zlim": [0.0, 0.0],
-                "qpos": [1.0, 0.0, 0.0, 0.0],
+                "qpos": root_orientation.tolist(),
                 "rotate_deg": 0.0,
                 "rotate_rand": False,
                 "relative_plane": "Table",
@@ -274,17 +366,15 @@ def build_layout(seed: int, base: dict) -> dict:
                 "need_check_stable": False,
                 "label": "incline_rig",
                 "default_pos": root_position,
-                "default_ori": [1.0, 0.0, 0.0, 0.0],
+                "default_ori": root_orientation.tolist(),
                 "scale": [1.0, 1.0, 1.0],
                 "physics": {"type": "articulation", "reset_drive": True},
                 "visual": {},
             }
         ]
     }
-    angle = math.radians(RAMP_ANGLE_DEG)
-    cube_quaternion = [math.cos(angle / 2), math.sin(angle / 2), 0.0, 0.0]
-    cube_local = rotate_x((x_start, CUBE_START_Y_M, RAMP_THICKNESS_M / 2 + CUBE_SIDE_M / 2))
-    cube_position = [root_position[i] + cube_local[i] for i in range(3)]
+    cube_position = cube_position.tolist()
+    cube_quaternion = cube_quaternion.tolist()
     layout["Rigid"] = {
         "cube": [
             {
@@ -309,8 +399,8 @@ def build_layout(seed: int, base: dict) -> dict:
                 "physics": {
                     "type": "rigid",
                     "mass": CUBE_MASS_KG,
-                    "static_friction": 0.65,
-                    "dynamic_friction": 0.55,
+                    "static_friction": RAMP_STATIC_FRICTION,
+                    "dynamic_friction": RAMP_DYNAMIC_FRICTION,
                     "restitution": 0.0,
                 },
                 "visual": {"color": [0.95, 0.32, 0.08]},
@@ -323,19 +413,33 @@ def build_layout(seed: int, base: dict) -> dict:
 
 def validate_design():
     barrier = barrier_geometry()
-    if barrier["outer_y_m"] >= barrier["table_far_edge_m"]:
-        raise ValueError("downhill barrier must remain on the table inside the far edge")
-    if barrier["table_far_edge_m"] - barrier["outer_y_m"] >= CUBE_SIDE_M / 2:
-        raise ValueError("cube could pass between the downhill barrier and table edge")
+    if barrier["local_outer_y_m"] <= RAMP_LENGTH_M / 2:
+        raise ValueError("downhill barrier must intercept the ramp exit")
     if barrier["side_clearance_m"] >= CUBE_SIDE_M / 2:
         raise ValueError("cube could pass around the downhill barrier")
-    rise = math.sin(abs(RAMP_ANGLE_RAD)) * RAMP_LENGTH_M
-    if rise <= 0 or TARGET_LOCAL_Y_M >= CUBE_START_Y_M:
-        raise ValueError("target must be higher up the slope than the cube start")
+    if abs(RAMP_ANGLE_DEG) <= 14 or TARGET_LOCAL_Y_M >= CUBE_START_Y_M:
+        raise ValueError("slope must be steeper and target must be uphill of the start")
     if len(set(CUBE_START_X_OFFSETS_M)) != 10:
         raise ValueError("seeds must produce ten distinct cube starting offsets")
-    if max(abs(x) for x in CUBE_START_X_OFFSETS_M) + CUBE_SIDE_M / 2 >= RAMP_WIDTH_M / 2 - RAIL_WIDTH_M:
+    if (
+        max(abs(x) for x in CUBE_START_X_OFFSETS_M) + CUBE_SIDE_M / 2
+        >= RAMP_WIDTH_M / 2 - RAIL_WIDTH_M
+    ):
         raise ValueError("cube starting positions must remain between the rails")
+    for seed in range(10):
+        root_q, position, cube_q, yaw = seeded_incline_pose(
+            seed,
+            ramp_root_position(),
+            CUBE_START_X_OFFSETS_M[seed],
+            CUBE_START_Y_M,
+            ramp_thickness_m=RAMP_THICKNESS_M,
+            cube_side_m=CUBE_SIDE_M,
+            ramp_angle_deg=RAMP_ANGLE_DEG,
+        )
+        if not all(
+            math.isfinite(float(v)) for v in (*root_q, *position, *cube_q)
+        ) or yaw not in (-90, 90):
+            raise ValueError("invalid seeded incline pose")
 
 
 def write_all(root: Path = ROOT):
@@ -354,11 +458,21 @@ def write_all(root: Path = ROOT):
     reference_path = root / "task/RoboDojo/custom_variant_reference_v1" / f"{TASK}.json"
     reference = build_layout(0, base)
     reference_path.write_text(json.dumps(reference, indent=2) + "\n")
-    written = [usd_path, metadata_path, runtime / usd_path.name, runtime / metadata_path.name, reference_path]
+    written = [
+        usd_path,
+        metadata_path,
+        runtime / usd_path.name,
+        runtime / metadata_path.name,
+        reference_path,
+    ]
     for seed in range(10):
-        path = root / "Assets/Eval_Layout/RoboDojo/arx_x5" / str(seed) / f"{TASK}_0.json"
+        path = (
+            root / "Assets/Eval_Layout/RoboDojo/arx_x5" / str(seed) / f"{TASK}_0.json"
+        )
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(generate_layout(reference, TASK, seed), indent=2) + "\n")
+        path.write_text(
+            json.dumps(generate_layout(reference, TASK, seed), indent=2) + "\n"
+        )
         written.append(path)
     return written
 

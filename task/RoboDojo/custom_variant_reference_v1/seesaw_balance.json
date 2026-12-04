@@ -40,23 +40,6 @@
       "version": 1,
       "task": "seesaw_balance",
       "seed": 0,
-      "balance_slots": [
-        [
-          -0.055,
-          -0.17,
-          0.1375
-        ],
-        [
-          0.0,
-          -0.17,
-          0.1375
-        ],
-        [
-          0.055,
-          -0.17,
-          0.1375
-        ]
-      ],
       "cube_side_m": 0.05,
       "cube_mass_kg": 0.04,
       "beam_angle_tolerance_deg": 1.5
