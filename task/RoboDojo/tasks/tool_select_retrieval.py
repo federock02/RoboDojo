@@ -166,7 +166,7 @@ class tool_select_retrieval(CustomTaskProgress, TaskEnv):
             "id": "retrieval.payload_y_offset",
             "label": "Package center Y offset from target",
             "comparison": "<=",
-            "required": 0.060,
+            "required": 0.0975,
             "unit": "m",
             "measure": lambda value=abs(dy): value,
         }

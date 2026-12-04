@@ -137,6 +137,10 @@
     "visual_reference_card": [
       {
         "label": "reference_card",
+        "physics": {
+          "type": "geometry",
+          "collision": true
+        },
         "category_idx": 0,
         "default_pos": [
           -0.4,
@@ -154,6 +158,10 @@
     "visual_match_tray": [
       {
         "label": "target_tray",
+        "physics": {
+          "type": "geometry",
+          "collision": true
+        },
         "category_idx": 0,
         "default_pos": [
           0.4,

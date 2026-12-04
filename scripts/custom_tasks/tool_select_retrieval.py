@@ -18,13 +18,14 @@ TASK = TOOL_SELECT_RETRIEVAL_TASK
 TEMPLATE = ROOT / "task/RoboDojo/custom_variant_reference_v1/tool_pull_cube.json"
 REFERENCE = ROOT / "task/RoboDojo/custom_variant_reference_v1/tool_select_retrieval.json"
 ROOF_SLOT_WIDTH_M = 0.035
+EXIT_WIDTH_M = 0.082
 PADDLE_BLADE_WIDTH_M = 0.10
 
 CATEGORIES = {
     "reaching_hook": ("Rigid", (0.035, 0.36, 0.080), 0.18),
     "silicone_paddle": ("Rigid", (0.10, 0.38, 0.045), 0.16),
-    "loop_payload": ("Rigid", (0.062, 0.10, 0.095), 0.12),
-    "retrieval_channel": ("Geometry", (0.20, 0.34, 0.142), 0.0),
+    "loop_payload": ("Rigid", (0.055, 0.055, 0.105), 0.12),
+    "retrieval_channel": ("Geometry", (0.18, 0.35, 0.142), 0.0),
 }
 COLORS = {
     "grip": (0.15, 0.22, 0.27),
@@ -57,6 +58,8 @@ def _box_points(center, size):
 def _faces(points, color, *, collision=True, material=None):
     counts = [4, 4, 4, 4, 4, 4]
     indices = [0, 2, 3, 1, 4, 5, 7, 6, 0, 1, 5, 4, 2, 6, 7, 3, 0, 4, 6, 2, 1, 3, 7]
+    # The corner ordering above describes inward faces. Reverse each face.
+    indices = [index for start in range(0, len(indices), 4) for index in reversed(indices[start : start + 4])]
     api = 'prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]' if collision else ""
     binding = f"        rel material:binding = </ToolSelect/Looks/{material}>\n" if material else ""
     return (
@@ -191,9 +194,9 @@ def rigid_usd(kind):
         parts += [_rounded_blade()]
         root, mass = "SiliconePaddle", CATEGORIES[kind][2]
     elif kind == "loop_payload":
-        parts += [_box("PackageBody", (0, 0, 0.025), (0.055, 0.06, 0.05), COLORS["payload"])]
-        # A vertical, rounded metal eyelet projects from the front face of the package.
-        ring_y, ring_z, rx, rz, tube = -0.034, 0.064, 0.018, 0.027, 0.0035
+        parts += [_box("PackageBody", (0, 0, 0.0275), (0.055, 0.055, 0.055), COLORS["payload"])]
+        # The upright steel eyelet is anchored in the top face of the cube.
+        ring_y, ring_z, rx, rz, tube = 0.0, 0.077, 0.019, 0.024, 0.004
         ring = [
             (rx * math.cos(2 * math.pi * i / 20), ring_y, ring_z + rz * math.sin(2 * math.pi * i / 20))
             for i in range(21)
@@ -220,16 +223,15 @@ def channel_usd():
     def add(name, center, size):
         parts.append(_box(name, center, size, COLORS["channel"]))
 
-    # Open-front tray rails and a raised hood. The 3.5 cm center slot admits the
-    # slim hook while excluding the wide paddle face and direct gripper access.
-    for x in (-0.082, 0.082):
-        add(f"SideWall{str(x).replace('-', 'M').replace('.', 'P')}", (x, 0, 0.040), (0.016, 0.34, 0.080))
-    for x in (-0.05375, 0.05375):
-        add(f"RoofRail{str(x).replace('-', 'M').replace('.', 'P')}", (x, 0.015, 0.135), (0.0725, 0.300, 0.012))
-    # Front stop, with a wide low opening for the package to pass through.
-    add("FrontStopLeft", (-0.077, -0.165, 0.033), (0.084, 0.014, 0.066))
-    add("FrontStopRight", (0.077, -0.165, 0.033), (0.084, 0.014, 0.066))
-    add("RearStop", (0, 0.168, 0.030), (0.18, 0.014, 0.060))
+    # The front opening stays visible from the head camera. The bottom lip
+    # requires lifting the package, and the narrow opening excludes a flat paddle.
+    for suffix, sign in (("Left", -1), ("Right", 1)):
+        add(f"SideWall{suffix}", (sign * 0.082, 0, 0.046), (0.016, 0.34, 0.092))
+        add(f"RoofRail{suffix}", (sign * 0.05375, 0.052, 0.136), (0.0725, 0.226, 0.012))
+        post_width = (0.18 - EXIT_WIDTH_M) / 2
+        add(f"FrontStop{suffix}", (sign * (EXIT_WIDTH_M + post_width) / 2, -0.165, 0.046), (post_width, 0.014, 0.092))
+    add("FrontLip", (0, -0.165, 0.008), (EXIT_WIDTH_M, 0.014, 0.016))
+    add("RearStop", (0, 0.168, 0.046), (0.18, 0.014, 0.092))
     parts.append(_box("TrayFloor", (0, 0, 0.002), (0.18, 0.34, 0.004), (0.52, 0.53, 0.52)))
     _faces.serial = 0
     return (
@@ -241,39 +243,8 @@ def channel_usd():
 def _metadata(kind):
     _, size, mass = CATEGORIES[kind]
     sx, sy, sz = size
-    if kind == "loop_payload":
-        # Actual local bounds include the forward eyelet and the body above z=0.
-        lower, upper = (-sx / 2, -0.07, 0.0), (sx / 2, 0.03, 0.095)
-        size = (sx, upper[1] - lower[1], upper[2] - lower[2])
-        center = tuple((lower[i] + upper[i]) / 2 for i in range(3))
-        vertices = [
-            (center[0] + x * size[0] / 2, center[1] + y * size[1] / 2, center[2] + z * size[2] / 2)
-            for x, y, z in (
-                (-1, -1, -1),
-                (-1, -1, 1),
-                (-1, 1, -1),
-                (-1, 1, 1),
-                (1, -1, -1),
-                (1, -1, 1),
-                (1, 1, -1),
-                (1, 1, 1),
-            )
-        ]
-    else:
-        center = (0.0, 0.0, sz / 2)
-        vertices = [
-            (x * sx / 2, y * sy / 2, center[2] + z * sz / 2)
-            for x, y, z in (
-                (-1, -1, -1),
-                (-1, -1, 1),
-                (-1, 1, -1),
-                (-1, 1, 1),
-                (1, -1, -1),
-                (1, -1, 1),
-                (1, 1, -1),
-                (1, 1, 1),
-            )
-        ]
+    center = (0.0, 0.0, sz / 2)
+    vertices = _box_points(center, size)
     bounds = {"vertices": vertices, "extents": list(size)}
     return {
         "physics": {"mass": mass, "friction": 0.55, "size": list(size)},
@@ -338,7 +309,7 @@ def build_reference(template):
 
     hook = rigid("reaching_hook", "reaching_hook", [-0.22, -0.26, top], COLORS["steel"], 0.18)
     paddle = rigid("silicone_paddle", "silicone_paddle", [0.22, -0.26, top], COLORS["paddle"], 0.16)
-    payload = rigid("loop_package", "loop_payload", [0.0, 0.23, top + 0.025], COLORS["payload"], 0.12)
+    payload = rigid("loop_package", "loop_payload", [0.0, 0.19, top + 0.006], COLORS["payload"], 0.12)
     target = copy.deepcopy(template["Geometry"]["checkerboard"][0])
     target.update(
         label="target_zone",

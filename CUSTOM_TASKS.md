@@ -109,10 +109,10 @@ Intermediate milestones retain their existing conditions and point values.
 
 ## tool_select_retrieval
 
-A loop-handled package rests in a guarded tabletop tray. A slim reaching hook and
-a broad silicone paddle are both available. The tray has a narrow roof slot and
-a front opening sized for the package. The hook can enter the slot and engage
-the package eyelet; the paddle face is too broad to enter. The agent receives
+A 55 mm cube with an upright steel eyelet rests inside a guarded tabletop box.
+Its 82 mm front opening lets the package through, above a raised lip that
+blocks sliding at floor level. A slim reaching hook can enter the roof slot
+and engage the eyelet. The silicone paddle is wider than either opening when flat. The agent receives
 no instruction naming the correct tool. Success requires measured package
 placement within the target and recorded package movement while the hook is in
 contact. The post-episode report includes target offsets and tool-contact
@@ -126,5 +126,5 @@ access opening. The scene and evaluator are pending simulator validation.
 
 visual_match_and_place presents a physical reference card with a four-square color arrangement and four same-size patterned blocks. The instruction asks the agent to compare the patterns, place the matching block in the green tray, leave the distractors on the table, and return both arms home. The target identity is used only by the evaluator; the prompt does not identify the matching block.
 
-Seeds 0–9 vary the reference pattern, matching block position, object positions, and reference/tray positions. All layouts use the same four distinct patterns and stable tabletop geometry. The evaluator reports measured X/Y placement offsets, resting-height error, and the count of nonmatching blocks inside the tray. Build its local-preview-material assets and seeded layouts with python scripts/custom_tasks/visual_match_and_place.py.
+The replay layouts explicitly mark the card and tray as static geometry. Seeds 0–9 vary the reference pattern, matching block position, object positions, and reference/tray positions. All layouts use the same four distinct patterns and stable tabletop geometry. The evaluator reports measured X/Y placement offsets, resting-height error, and the count of nonmatching blocks inside the tray. Build its local-preview-material assets and seeded layouts with python scripts/custom_tasks/visual_match_and_place.py.
 The CPU geometry and seed checks pass; simulator reset and rendered-scene validation are pending.

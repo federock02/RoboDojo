@@ -246,6 +246,7 @@ def build_reference(template):
         "visual_reference_card": [
             {
                 "label": "reference_card",
+                "physics": {"type": "geometry", "collision": True},
                 "category_idx": 0,
                 "default_pos": [-0.40, 0.27, table_top],
                 "default_ori": [1.0, 0.0, 0.0, 0.0],
@@ -254,6 +255,7 @@ def build_reference(template):
         "visual_match_tray": [
             {
                 "label": "target_tray",
+                "physics": {"type": "geometry", "collision": True},
                 "category_idx": 0,
                 "default_pos": [0.40, 0.27, table_top],
                 "default_ori": [1.0, 0.0, 0.0, 0.0],

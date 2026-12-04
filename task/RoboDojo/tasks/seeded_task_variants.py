@@ -740,7 +740,7 @@ def _generate_tool_select_retrieval_layout(layout, seed):
         ("loop_package", "payload"),
     ):
         obj = next(item for group in layout["Rigid"].values() for item in group if item.get("label") == label)
-        z = top + 0.025 if label == "loop_package" else top
+        z = top + 0.006 if label == "loop_package" else top
         obj["default_pos"] = [*positions[key], z]
         _set_obj_limits(obj)
     channel = next(

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import random
 from copy import deepcopy
+import random
 
 TASK = "visual_match_and_place"
 PATTERN_ASSET_COUNT = 4
@@ -74,9 +74,7 @@ def seed_layout(reference: dict, seed: int) -> dict:
     if len(candidates) != PATTERN_ASSET_COUNT:
         raise ValueError("reference layout must contain four pattern cubes")
     distractor_index = 0
-    for slot, (entry, pattern_id) in enumerate(
-        zip(candidates, pattern_ids, strict=True)
-    ):
+    for slot, (entry, pattern_id) in enumerate(zip(candidates, pattern_ids, strict=True)):
         x_jitter = (((seed + slot * 3) % 5) - 2) * 0.004
         y_jitter = (((seed * 2 + slot) % 3) - 1) * 0.008
         entry.update(
@@ -91,9 +89,7 @@ def seed_layout(reference: dict, seed: int) -> dict:
         )
         if slot != target_slot:
             distractor_index += 1
-        for axis, value in zip(
-            ("xlim", "ylim", "zlim"), entry["default_pos"], strict=True
-        ):
+        for axis, value in zip(("xlim", "ylim", "zlim"), entry["default_pos"], strict=True):
             entry[axis] = [value, value]
 
     card = layout["Geometry"]["visual_reference_card"][0]
@@ -113,9 +109,9 @@ def seed_layout(reference: dict, seed: int) -> dict:
         default_ori=[1.0, 0.0, 0.0, 0.0],
     )
     for entry in (card, tray):
-        for axis, value in zip(
-            ("xlim", "ylim", "zlim"), entry["default_pos"], strict=True
-        ):
+        # Older replay references omitted physics and defaulted to rigid.
+        entry["physics"] = {"type": "geometry", "collision": True}
+        for axis, value in zip(("xlim", "ylim", "zlim"), entry["default_pos"], strict=True):
             entry[axis] = [value, value]
 
     table["task_variation"] = {
@@ -140,8 +136,4 @@ def tray_offsets(block_position, tray_position) -> tuple[float, float, float]:
 
 def block_in_tray(block_position, tray_position) -> bool:
     dx, dy, dz = tray_offsets(block_position, tray_position)
-    return (
-        dx <= TRAY_CENTER_TOLERANCE_M
-        and dy <= TRAY_CENTER_TOLERANCE_M
-        and dz <= TRAY_VERTICAL_TOLERANCE_M
-    )
+    return dx <= TRAY_CENTER_TOLERANCE_M and dy <= TRAY_CENTER_TOLERANCE_M and dz <= TRAY_VERTICAL_TOLERANCE_M

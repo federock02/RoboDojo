@@ -9,7 +9,7 @@ from task.RoboDojo.tasks.tool_select_retrieval_geometry import payload_fits_targ
 
 def test_target_requires_the_package_footprint_to_fit():
     assert payload_fits_target((0.0, 0.0), (0.0, 0.0))
-    assert not payload_fits_target((0.0, 0.0), (0.0, 0.08))
+    assert not payload_fits_target((0.0, 0.0), (0.0, 0.10))
 
 
 def test_all_ten_seed_layouts_keep_tool_selection_geometry_valid():
@@ -36,4 +36,6 @@ def test_hook_and_paddle_assets_have_distinct_functional_geometry():
     assert "HookCurve" in hook and "SteelShaft" in hook
     assert "RoundedScraperBlade" in paddle and "SteelNeck" in paddle
     assert "RoofRail" in channel and "FrontStopLeft" in channel
+    assert "PackageBody" in builder.rigid_usd("loop_payload") and "FrontLip" in channel
+    assert 0.055 < builder.EXIT_WIDTH_M < builder.PADDLE_BLADE_WIDTH_M
     assert builder.ROOF_SLOT_WIDTH_M < builder.PADDLE_BLADE_WIDTH_M

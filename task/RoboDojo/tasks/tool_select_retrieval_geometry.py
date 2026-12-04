@@ -6,7 +6,7 @@ import math
 from typing import Any
 
 PAYLOAD_HALF_X_M = 0.0275
-PAYLOAD_HALF_Y_M = 0.065
+PAYLOAD_HALF_Y_M = 0.0275
 TARGET_HALF_SIDE_M = 0.12
 
 
@@ -19,7 +19,7 @@ def target_axis_errors(payload_xy: Any, target_xy: Any) -> tuple[float, float]:
 
 
 def payload_fits_target(payload_xy: Any, target_xy: Any, *, tolerance_m: float = 0.005) -> bool:
-    """Check that the body and forward eyelet footprint fit inside a square target."""
+    """Check that the cube footprint fit inside a square target."""
     dx, dy = target_axis_errors(payload_xy, target_xy)
     return (
         abs(dx) + PAYLOAD_HALF_X_M <= TARGET_HALF_SIDE_M + tolerance_m
@@ -34,7 +34,7 @@ def seed_positions(seed: int) -> dict[str, tuple[float, float]]:
     offsets = (-0.018, -0.014, -0.010, -0.006, -0.002, 0.002, 0.006, 0.010, 0.014, 0.018)
     return {
         "channel": (0.0, 0.17),
-        "payload": (offsets[seed], 0.23 + 0.002 * (seed % 3 - 1)),
+        "payload": (offsets[seed] * 0.5, 0.19 + 0.002 * (seed % 3 - 1)),
         "hook": (-0.22 + offsets[seed] * 0.5, -0.26),
         "paddle": (0.22 + offsets[seed] * 0.5, -0.26),
         "target": (-0.22 + offsets[9 - seed], -0.25 + 0.002 * (seed % 2)),

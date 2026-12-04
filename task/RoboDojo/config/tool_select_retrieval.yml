@@ -50,10 +50,10 @@ Rigid:
     relative_plane: Table
     rotate_rand: false
     margin: 0.0
-    visual: {color: [0.83, 0.69, 0.43]}
+    visual: {}
     xlim: [0.0, 0.0]
-    ylim: [0.23, 0.23]
-    zlim: [0.79, 0.79]
+    ylim: [0.19, 0.19]
+    zlim: [0.771, 0.771]
   category: [{name: loop_payload, index: [0]}]
   select_mode:
     nums: [1]
