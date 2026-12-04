@@ -1,5 +1,7 @@
 #usda 1.0
-( defaultPrim = "ReachingHook" metersPerUnit = 1 upAxis = "Z" )
+( defaultPrim = "ReachingHook"
+    metersPerUnit = 1
+    upAxis = "Z" )
 def Xform "ReachingHook" (prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxContactReportAPI"]) {
     float physics:mass = 0.18
     float physxContactReport:threshold = 0

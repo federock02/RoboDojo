@@ -94,7 +94,7 @@ def Xform "VisualPatternCube" (prepend apiSchemas = ["PhysicsRigidBodyAPI", "Phy
         float3 xformOp:translate = (0.000000, 0.000000, 0.000000)
         float3 xformOp:scale = (0.072000, 0.072000, 0.072000)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        color3f primvars:displayColor = [(0.780000, 0.800000, 0.780000)]
+        color3f[] primvars:displayColor = [(0.780000, 0.800000, 0.780000)]
         rel material:binding = </VisualPatternCube/Looks/base>
     }
     def Cube "PatternTile0" () {
@@ -102,7 +102,7 @@ def Xform "VisualPatternCube" (prepend apiSchemas = ["PhysicsRigidBodyAPI", "Phy
         float3 xformOp:translate = (-0.017000, -0.017000, 0.036250)
         float3 xformOp:scale = (0.030000, 0.030000, 0.000500)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        color3f primvars:displayColor = [(0.080000, 0.300000, 0.860000)]
+        color3f[] primvars:displayColor = [(0.080000, 0.300000, 0.860000)]
         rel material:binding = </VisualPatternCube/Looks/blue>
     }
     def Cube "PatternTile1" () {
@@ -110,7 +110,7 @@ def Xform "VisualPatternCube" (prepend apiSchemas = ["PhysicsRigidBodyAPI", "Phy
         float3 xformOp:translate = (0.017000, -0.017000, 0.036250)
         float3 xformOp:scale = (0.030000, 0.030000, 0.000500)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        color3f primvars:displayColor = [(0.960000, 0.700000, 0.080000)]
+        color3f[] primvars:displayColor = [(0.960000, 0.700000, 0.080000)]
         rel material:binding = </VisualPatternCube/Looks/yellow>
     }
     def Cube "PatternTile2" () {
@@ -118,7 +118,7 @@ def Xform "VisualPatternCube" (prepend apiSchemas = ["PhysicsRigidBodyAPI", "Phy
         float3 xformOp:translate = (-0.017000, 0.017000, 0.036250)
         float3 xformOp:scale = (0.030000, 0.030000, 0.000500)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        color3f primvars:displayColor = [(0.880000, 0.120000, 0.100000)]
+        color3f[] primvars:displayColor = [(0.880000, 0.120000, 0.100000)]
         rel material:binding = </VisualPatternCube/Looks/red>
     }
     def Cube "PatternTile3" () {
@@ -126,7 +126,7 @@ def Xform "VisualPatternCube" (prepend apiSchemas = ["PhysicsRigidBodyAPI", "Phy
         float3 xformOp:translate = (0.017000, 0.017000, 0.036250)
         float3 xformOp:scale = (0.030000, 0.030000, 0.000500)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        color3f primvars:displayColor = [(0.100000, 0.620000, 0.260000)]
+        color3f[] primvars:displayColor = [(0.100000, 0.620000, 0.260000)]
         rel material:binding = </VisualPatternCube/Looks/green>
     }
 }

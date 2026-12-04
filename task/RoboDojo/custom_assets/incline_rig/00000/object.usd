@@ -20,7 +20,7 @@ def Xform "InclineRig" (
             float3 xformOp:rotateXYZ = (-18.000000, 0.000000, 0.000000)
             float3 xformOp:scale = (0.500000, 0.500000, 0.018000)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
-            color3f primvars:displayColor = [(0.390000, 0.270000, 0.170000)]
+            color3f[] primvars:displayColor = [(0.390000, 0.270000, 0.170000)]
             rel material:binding = </InclineRig/Looks/VisualMaterial>
             rel material:binding:physics = </InclineRig/Looks/PhysicsMaterial>
         }
@@ -32,7 +32,7 @@ def Xform "InclineRig" (
             float3 xformOp:rotateXYZ = (-18.000000, 0.000000, 0.000000)
             float3 xformOp:scale = (0.020000, 0.500000, 0.018000)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
-            color3f primvars:displayColor = [(0.310000, 0.220000, 0.140000)]
+            color3f[] primvars:displayColor = [(0.310000, 0.220000, 0.140000)]
             rel material:binding = </InclineRig/Looks/VisualMaterial>
             rel material:binding:physics = </InclineRig/Looks/PhysicsMaterial>
         }
@@ -44,7 +44,7 @@ def Xform "InclineRig" (
             float3 xformOp:rotateXYZ = (-18.000000, 0.000000, 0.000000)
             float3 xformOp:scale = (0.020000, 0.500000, 0.018000)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
-            color3f primvars:displayColor = [(0.310000, 0.220000, 0.140000)]
+            color3f[] primvars:displayColor = [(0.310000, 0.220000, 0.140000)]
             rel material:binding = </InclineRig/Looks/VisualMaterial>
             rel material:binding:physics = </InclineRig/Looks/PhysicsMaterial>
         }
@@ -56,7 +56,7 @@ def Xform "InclineRig" (
             float3 xformOp:rotateXYZ = (-18.000000, 0.000000, 0.000000)
             float3 xformOp:scale = (0.140000, 0.140000, 0.001000)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
-            color3f primvars:displayColor = [(0.180000, 0.820000, 0.280000)]
+            color3f[] primvars:displayColor = [(0.180000, 0.820000, 0.280000)]
             rel material:binding = </InclineRig/Looks/VisualMaterial>
             rel material:binding:physics = </InclineRig/Looks/TargetPhysicsMaterial>
         }
@@ -68,7 +68,7 @@ def Xform "InclineRig" (
             float3 xformOp:rotateXYZ = (0.000000, 0.000000, 0.000000)
             float3 xformOp:scale = (0.540000, 0.025000, 0.110000)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
-            color3f primvars:displayColor = [(0.310000, 0.220000, 0.140000)]
+            color3f[] primvars:displayColor = [(0.310000, 0.220000, 0.140000)]
             rel material:binding = </InclineRig/Looks/VisualMaterial>
             rel material:binding:physics = </InclineRig/Looks/PhysicsMaterial>
         }

@@ -93,7 +93,7 @@ def Xform "VisualReferenceCard" () {
         float3 xformOp:translate = (0.000000, 0.000000, 0.003000)
         float3 xformOp:scale = (0.150000, 0.150000, 0.006000)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        color3f primvars:displayColor = [(0.940000, 0.930000, 0.870000)]
+        color3f[] primvars:displayColor = [(0.940000, 0.930000, 0.870000)]
         rel material:binding = </VisualReferenceCard/Looks/base>
     }
     def Cube "PatternTile0" () {
@@ -101,7 +101,7 @@ def Xform "VisualReferenceCard" () {
         float3 xformOp:translate = (-0.035000, -0.035000, 0.006250)
         float3 xformOp:scale = (0.066000, 0.066000, 0.000500)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        color3f primvars:displayColor = [(0.080000, 0.300000, 0.860000)]
+        color3f[] primvars:displayColor = [(0.080000, 0.300000, 0.860000)]
         rel material:binding = </VisualReferenceCard/Looks/blue>
     }
     def Cube "PatternTile1" () {
@@ -109,7 +109,7 @@ def Xform "VisualReferenceCard" () {
         float3 xformOp:translate = (0.035000, -0.035000, 0.006250)
         float3 xformOp:scale = (0.066000, 0.066000, 0.000500)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        color3f primvars:displayColor = [(0.960000, 0.700000, 0.080000)]
+        color3f[] primvars:displayColor = [(0.960000, 0.700000, 0.080000)]
         rel material:binding = </VisualReferenceCard/Looks/yellow>
     }
     def Cube "PatternTile2" () {
@@ -117,7 +117,7 @@ def Xform "VisualReferenceCard" () {
         float3 xformOp:translate = (-0.035000, 0.035000, 0.006250)
         float3 xformOp:scale = (0.066000, 0.066000, 0.000500)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        color3f primvars:displayColor = [(0.880000, 0.120000, 0.100000)]
+        color3f[] primvars:displayColor = [(0.880000, 0.120000, 0.100000)]
         rel material:binding = </VisualReferenceCard/Looks/red>
     }
     def Cube "PatternTile3" () {
@@ -125,7 +125,7 @@ def Xform "VisualReferenceCard" () {
         float3 xformOp:translate = (0.035000, 0.035000, 0.006250)
         float3 xformOp:scale = (0.066000, 0.066000, 0.000500)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        color3f primvars:displayColor = [(0.100000, 0.620000, 0.260000)]
+        color3f[] primvars:displayColor = [(0.100000, 0.620000, 0.260000)]
         rel material:binding = </VisualReferenceCard/Looks/green>
     }
 }

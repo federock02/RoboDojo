@@ -1,5 +1,7 @@
 #usda 1.0
-( defaultPrim = "RetrievalChannel" metersPerUnit = 1 upAxis = "Z" )
+( defaultPrim = "RetrievalChannel"
+    metersPerUnit = 1
+    upAxis = "Z" )
 def Xform "RetrievalChannel" {
     def Mesh "SideWallM0P082" (prepend apiSchemas = ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"]) {
         uniform token physics:approximation = "convexHull"
