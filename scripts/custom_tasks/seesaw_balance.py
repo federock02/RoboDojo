@@ -15,7 +15,7 @@ TASK = "seesaw_balance"
 ASSET_CATEGORY = "seesaw_rig"
 REFERENCE_TABLE = ROOT / "task/RoboDojo/custom_variant_reference_v1/support_dependent_transport.json"
 
-TABLE_CENTER = (0.0, -0.05)
+TABLE_CENTER = (0.0, 0.20)
 TABLE_SIZE = (1.4, 1.1, 0.05)
 TABLE_CENTER_Z = 0.74
 BEAM_PIVOT_HEIGHT = 0.10
@@ -28,7 +28,7 @@ BALANCE_TOLERANCE_DEG = 1.5
 BEAM_COUNTERWEIGHT_Y = 0.17
 CUBE_SIDE = 0.05
 CUBE_MASS_KG = 0.04
-CUBE_START_POINTS = ((-0.27, -0.43), (-0.09, -0.43), (0.09, -0.43), (0.27, -0.43))
+CUBE_START_POINTS = ((-0.27, -0.18), (-0.09, -0.18), (0.09, -0.18), (0.27, -0.18))
 CUBE_COLORS = (
     (0.12, 0.38, 0.92),
     (0.92, 0.18, 0.12),
