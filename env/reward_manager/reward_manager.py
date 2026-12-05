@@ -24,6 +24,7 @@ class RewardManager:
         self.final_score_completed_count = [0] * self.num_envs
         self.final_score_meta = [{"mode": None, "gradient": []} for _ in range(self.num_envs)]
         self._gated_score_lst = None
+        self.condition_history = [{"sequence": [], "final": []} for _ in range(self.num_envs)]
 
     def call_func_parser(self, Func: tuple, env_idx: int) -> float:
         assert len(Func) == 2, "Incorrect Func Length"
@@ -53,6 +54,7 @@ class RewardManager:
         self.final_score_completed_count = [0] * self.num_envs
         self.final_score_meta = [{"mode": None, "gradient": []} for _ in range(self.num_envs)]
         self._gated_score_lst = None
+        self.condition_history = [{"sequence": [], "final": []} for _ in range(self.num_envs)]
 
     def initialize(self, env):
         self.env = env
@@ -229,7 +231,12 @@ class RewardManager:
             trigger_meta=trigger_meta,
         )
 
-    def trigger_check(self, condition_check_list: List[Tuple], check_list: List[Tuple], trigger_mode="level"):
+    def trigger_check(
+        self,
+        condition_check_list: List[Tuple],
+        check_list: List[Tuple],
+        trigger_mode="level",
+    ):
         for env_idx in range(self.num_envs):
             self.trigger_check_list[env_idx].append((condition_check_list, check_list, trigger_mode, False))
 
@@ -354,6 +361,27 @@ class RewardManager:
                 still_pending.append(entry)
         score_entries[env_idx] = still_pending
 
+    def _check_recorded_stage(self, env_idx, queue, scope):
+        history = self.condition_history[env_idx][scope]
+        checks = queue[env_idx][0]
+        if not history or history[-1]["passed"]:
+            history.append(
+                {
+                    "passed": False,
+                    "conditions": [{"predicate": repr(check), "passed": None} for check in checks],
+                }
+            )
+        stage = history[-1]
+        for condition in stage["conditions"]:
+            condition["passed"] = None
+        for check, condition in zip(checks, stage["conditions"]):
+            passed = bool(self.check_once(check, env_idx))
+            condition["passed"] = passed
+            if not passed:
+                return
+        stage["passed"] = True
+        queue[env_idx].pop(0)
+
     def step(self, env_idx_list=None):
         if env_idx_list is None:
             env_idx_list = range(self.num_envs)
@@ -379,14 +407,7 @@ class RewardManager:
             if not self.func_parser._check_env_success(env_idx):
                 continue
 
-            success = True
-            for check in self.check_list[env_idx][0]:
-                s = self.check_once(check, env_idx)
-                if not s:
-                    success = False
-                    break
-            if success:
-                self.check_list[env_idx].pop(0)
+            self._check_recorded_stage(env_idx, self.check_list, "sequence")
 
         for env_idx in env_idx_list:
             if len(self.score_list[env_idx]) == 0:
@@ -454,9 +475,14 @@ class RewardManager:
 
             i = 0
             while i < len(self.trigger_query_list[env_idx]):
-                condition_check_list, query_list, trigger_mode, pre_status, aim_num, current_num = (
-                    self.trigger_query_list[env_idx][i]
-                )
+                (
+                    condition_check_list,
+                    query_list,
+                    trigger_mode,
+                    pre_status,
+                    aim_num,
+                    current_num,
+                ) = self.trigger_query_list[env_idx][i]
                 cur_status = True
                 for condition_check in condition_check_list:
                     s = self.check_once(condition_check, env_idx)
@@ -500,14 +526,7 @@ class RewardManager:
             if not self.func_parser._check_env_success(env_idx):
                 continue
 
-            success = True
-            for check in self.final_check_list[env_idx][0]:
-                s = self.check_once(check, env_idx)
-                if not s:
-                    success = False
-                    break
-            if success:
-                self.final_check_list[env_idx].pop(0)
+            self._check_recorded_stage(env_idx, self.final_check_list, "final")
 
     def _final_score(self):
         for env_idx in range(self.num_envs):
@@ -671,11 +690,21 @@ class RewardManager:
         return ("is_moved", args)
 
     def is_functional_point_moved(self, label, point, dis_threshold=0.05, update=False):
-        args = {"label": label, "point": point, "dis_threshold": dis_threshold, "update": update}
+        args = {
+            "label": label,
+            "point": point,
+            "dis_threshold": dis_threshold,
+            "update": update,
+        }
         return ("is_functional_point_moved", args)
 
     def is_functional_point_not_moved(self, label, point, dis_threshold=0.05, update=False):
-        args = {"label": label, "point": point, "dis_threshold": dis_threshold, "update": update}
+        args = {
+            "label": label,
+            "point": point,
+            "dis_threshold": dis_threshold,
+            "update": update,
+        }
         return ("is_functional_point_not_moved", args)
 
     def is_not_moved(self, label, dis_threshold=0.05, update=False):
@@ -790,7 +819,12 @@ class RewardManager:
         return ("is_A_functional_point_higher_than_z", args)
 
     def is_axis_up(self, label, axis, label_args=None, threshold=15):
-        args = {"label": label, "axis": axis, "label_args": label_args, "threshold": threshold}
+        args = {
+            "label": label,
+            "axis": axis,
+            "label_args": label_args,
+            "threshold": threshold,
+        }
         return ("is_axis_up", args)
 
     def is_stacked(self, label_list, xy_threshold=0.04, in_order=False, z_threshold=None):

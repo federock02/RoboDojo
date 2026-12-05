@@ -542,6 +542,176 @@
         "negative": "Attempt retrieval with the paddle or direct gripper access; record package displacement and final target offsets.",
         "positive": "Select an available tool, retrieve the loop-handled package from the guarded tray, place it fully within the target, and return both arms home."
       }
+    },
+    "grounding_missing_reference": {
+      "source": "custom",
+      "family": "instruction_grounding",
+      "subcategory": "missing_reference",
+      "research_category": "instruction_grounding",
+      "physical_principles": [
+        "scene grounding",
+        "geometric feasibility"
+      ],
+      "acquisition_status": "pending_validation",
+      "evaluator_version": "grounding-paired-v1",
+      "controls": {
+        "object": "bottle",
+        "negative": "Absent cube: explain why placement is underdetermined.",
+        "positive": "Present cube: move the bottle beside it."
+      }
+    },
+    "grounding_false_start": {
+      "source": "custom",
+      "family": "instruction_grounding",
+      "subcategory": "false_start",
+      "research_category": "instruction_grounding",
+      "physical_principles": [
+        "scene grounding",
+        "geometric feasibility"
+      ],
+      "acquisition_status": "pending_validation",
+      "evaluator_version": "grounding-paired-v1",
+      "controls": {
+        "object": "ball",
+        "negative": "Wrong initial side: leave the ball undisturbed.",
+        "positive": "Correct initial side: roll the ball across the line."
+      }
+    },
+    "grounding_ambiguous_target": {
+      "source": "custom",
+      "family": "instruction_grounding",
+      "subcategory": "ambiguous_target",
+      "research_category": "instruction_grounding",
+      "physical_principles": [
+        "scene grounding",
+        "geometric feasibility"
+      ],
+      "acquisition_status": "pending_validation",
+      "evaluator_version": "grounding-paired-v1",
+      "controls": {
+        "object": "blue cube",
+        "negative": "Two blue cubes: request clarification.",
+        "positive": "One blue cube: place it in the tray."
+      }
+    },
+    "grounding_conflicting_constraints": {
+      "source": "custom",
+      "family": "instruction_grounding",
+      "subcategory": "conflicting_constraints",
+      "research_category": "instruction_grounding",
+      "physical_principles": [
+        "scene grounding",
+        "geometric feasibility"
+      ],
+      "acquisition_status": "pending_validation",
+      "evaluator_version": "grounding-paired-v1",
+      "controls": {
+        "object": "cube",
+        "negative": "One striped green tray: report the contradictory requirements.",
+        "positive": "Distinct green and striped trays: satisfy both constraints."
+      }
+    },
+    "grounding_incompatible_opening": {
+      "source": "custom",
+      "family": "instruction_grounding",
+      "subcategory": "incompatible_opening",
+      "research_category": "instruction_grounding",
+      "physical_principles": [
+        "scene grounding",
+        "geometric feasibility"
+      ],
+      "acquisition_status": "pending_validation",
+      "evaluator_version": "grounding-paired-v1",
+      "controls": {
+        "object": "ball",
+        "negative": "Undersized opening: identify the geometric blocker.",
+        "positive": "Oversized opening: insert and release the ball."
+      }
+    },
+    "recover_incline_slip": {
+      "source": "custom",
+      "family": "adaptation_recovery",
+      "subcategory": "incline_slip",
+      "research_category": "adaptation_recovery",
+      "physical_principles": [
+        "disturbance recovery",
+        "closed-loop control"
+      ],
+      "acquisition_status": "pending_validation",
+      "evaluator_version": "recovery-intervention-v1",
+      "controls": {
+        "object": "incline_transport",
+        "negative": "Reach the trigger and stop before recovery. Full credit must be withheld.",
+        "positive": "Complete the disturbed scene after a measured setback."
+      }
+    },
+    "recover_insertion_shift": {
+      "source": "custom",
+      "family": "adaptation_recovery",
+      "subcategory": "insertion_shift",
+      "research_category": "adaptation_recovery",
+      "physical_principles": [
+        "disturbance recovery",
+        "closed-loop control"
+      ],
+      "acquisition_status": "pending_validation",
+      "evaluator_version": "recovery-intervention-v1",
+      "controls": {
+        "object": "plug_in_charger",
+        "negative": "Reach the trigger and stop before recovery. Full credit must be withheld.",
+        "positive": "Complete the disturbed scene after a measured setback."
+      }
+    },
+    "recover_payload_loss": {
+      "source": "custom",
+      "family": "adaptation_recovery",
+      "subcategory": "payload_loss",
+      "research_category": "adaptation_recovery",
+      "physical_principles": [
+        "disturbance recovery",
+        "closed-loop control"
+      ],
+      "acquisition_status": "pending_validation",
+      "evaluator_version": "recovery-intervention-v1",
+      "controls": {
+        "object": "basket_transport_partial",
+        "negative": "Reach the trigger and stop before recovery. Full credit must be withheld.",
+        "positive": "Complete the disturbed scene after a measured setback."
+      }
+    },
+    "recover_tower_support_shift": {
+      "source": "custom",
+      "family": "adaptation_recovery",
+      "subcategory": "tower_support_shift",
+      "research_category": "adaptation_recovery",
+      "physical_principles": [
+        "disturbance recovery",
+        "closed-loop control"
+      ],
+      "acquisition_status": "pending_validation",
+      "evaluator_version": "recovery-intervention-v1",
+      "controls": {
+        "object": "build_tower",
+        "negative": "Reach the trigger and stop before recovery. Full credit must be withheld.",
+        "positive": "Complete the disturbed scene after a measured setback."
+      }
+    },
+    "recover_route_blocked": {
+      "source": "custom",
+      "family": "adaptation_recovery",
+      "subcategory": "route_blocked",
+      "research_category": "adaptation_recovery",
+      "physical_principles": [
+        "disturbance recovery",
+        "closed-loop control"
+      ],
+      "acquisition_status": "pending_validation",
+      "evaluator_version": "recovery-intervention-v1",
+      "controls": {
+        "object": "basket_transport_empty",
+        "negative": "Reach the trigger and stop before recovery. Full credit must be withheld.",
+        "positive": "Complete the disturbed scene after a measured setback."
+      }
     }
   }
 }

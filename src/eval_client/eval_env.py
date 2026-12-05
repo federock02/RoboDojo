@@ -921,6 +921,11 @@ def create_eval_env(config, app, resume_state=None, **kwargs):
             results = []
             progress = getattr(self, "custom_progress_report", None)
             custom_score = getattr(self, "custom_episode_score", None)
+            native_scores = (
+                self.reward_manager.get_score(reward_lst=reward_list)
+                if custom_score is None and hasattr(self, "get_score")
+                else None
+            )
             for env_idx in range(self.num_envs):
                 succeeded = bool(reward_list[env_idx] > 1 - 1e-3)
                 self.success[env_idx] = succeeded
@@ -935,6 +940,32 @@ def create_eval_env(config, app, resume_state=None, **kwargs):
                     }
                 )
 
+                history = deepcopy(self.reward_manager.condition_history[env_idx])
+                for scope, queue in (
+                    ("sequence", self.reward_manager.check_list),
+                    ("final", self.reward_manager.final_check_list),
+                ):
+                    stages = history[scope]
+                    recorded_current = bool(stages and not stages[-1]["passed"])
+                    for checks in queue[env_idx][int(recorded_current) :]:
+                        stages.append(
+                            {
+                                "passed": None,
+                                "conditions": [{"predicate": repr(check), "passed": None} for check in checks],
+                            }
+                        )
+                history["queries"] = [
+                    {
+                        "predicate": repr(checks),
+                        "expected": int(expected),
+                        "actual": int(actual),
+                    }
+                    for checks, expected, actual in self.reward_manager.query_list[env_idx]
+                ]
+                results[-1]["native_conditions"] = history
+
+                if native_scores is not None:
+                    results[-1]["score"] = 1.0 if succeeded else float(native_scores[env_idx]) / 100.0
                 if progress is not None:
                     results[-1]["score"] = custom_score(env_idx, succeeded)
                     results[-1]["trajectory_progress"] = progress(env_idx, score=results[-1]["score"])

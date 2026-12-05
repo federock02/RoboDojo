@@ -1,0 +1,133 @@
+{
+  "Room": {
+    "default": "Simple_Room_nolight",
+    "default_pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "default_rot": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "Table": {
+    "default": "material_0122",
+    "scale": [
+      1.4,
+      1.1,
+      0.05
+    ],
+    "default_pos": [
+      0.0,
+      -0.05,
+      0.74
+    ],
+    "default_ori": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "task_variation": {
+      "version": 1,
+      "seed": 0,
+      "task": "grounding_false_start"
+    }
+  },
+  "Ground": {
+    "geometry": "cube",
+    "thickness": 0.1,
+    "axis": "Z",
+    "default_pos": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "materials": {
+      "type": "mdl",
+      "default": "material_0564",
+      "random": false
+    },
+    "physics_material": {
+      "static_friction": 1.0,
+      "dynamic_friction": 1.0,
+      "restitution": 0.0,
+      "friction_combine_mode": "multiply",
+      "restitution_combine_mode": "multiply",
+      "compliant_contact_stiffness": 0.0,
+      "compliant_contact_damping": 0.0
+    }
+  },
+  "Background": {
+    "intensity": 1000,
+    "category_name": "brown_photostudio_02_4k.hdr"
+  },
+  "Rigid": {
+    "grounding_ball": [
+      {
+        "label": "ball",
+        "category": "grounding_ball",
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "category_idx": 0,
+        "relative_plane": "Table",
+        "default_pos": [
+          0.15,
+          -0.098,
+          0.791
+        ],
+        "default_ori": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "physics": {
+          "type": "rigid",
+          "mass": 0.09
+        }
+      }
+    ]
+  },
+  "Geometry": {
+    "grounding_line": [
+      {
+        "label": "center_line",
+        "category": "grounding_line",
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "category_idx": 0,
+        "relative_plane": "Table",
+        "default_pos": [
+          0,
+          -0.028,
+          0.766
+        ],
+        "default_ori": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "physics": {
+          "type": "geometry",
+          "collision": false
+        }
+      }
+    ]
+  }
+}

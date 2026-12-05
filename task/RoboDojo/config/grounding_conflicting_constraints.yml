@@ -1,0 +1,53 @@
+Rigid:
+- common:
+    relative_plane: Table
+    physics:
+      type: rigid
+      mass: 0.09
+    rotate_rand: false
+    margin: 0
+  category:
+  - name: grounding_cube
+    index:
+    - 0
+  select_mode:
+    nums:
+    - 1
+    mode: unique
+    label:
+    - cube
+Geometry:
+- common:
+    relative_plane: Table
+    physics:
+      type: geometry
+      collision: true
+    rotate_rand: false
+    margin: 0
+  category:
+  - name: grounding_tray
+    index:
+    - 0
+  select_mode:
+    nums:
+    - 1
+    mode: unique
+    label:
+    - green_tray
+- common:
+    relative_plane: Table
+    physics:
+      type: geometry
+      collision: true
+    rotate_rand: false
+    margin: 0
+  category:
+  - name: grounding_striped_tray
+    index:
+    - 0
+  select_mode:
+    nums:
+    - 1
+    mode: unique
+    label:
+    - striped_tray
