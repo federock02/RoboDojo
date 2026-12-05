@@ -37,7 +37,7 @@
       0.0
     ],
     "task_variation": {
-      "version": 1,
+      "version": 2,
       "seed": 0,
       "task": "grounding_missing_reference"
     }
@@ -84,7 +84,7 @@
         "relative_plane": "Table",
         "default_pos": [
           -0.14,
-          -0.108,
+          -0.060712376314597305,
           0.811
         ],
         "default_ori": [
@@ -112,36 +112,8 @@
         "relative_plane": "Table",
         "default_pos": [
           0.13,
-          0.07200000000000001,
+          0.1192876236854027,
           0.789
-        ],
-        "default_ori": [
-          1,
-          0,
-          0,
-          0
-        ],
-        "physics": {
-          "type": "rigid",
-          "mass": 0.09
-        }
-      }
-    ],
-    "grounding_cube": [
-      {
-        "label": "cube",
-        "category": "grounding_cube",
-        "scale": [
-          1,
-          1,
-          1
-        ],
-        "category_idx": 0,
-        "relative_plane": "Table",
-        "default_pos": [
-          0.16,
-          -0.118,
-          0.786
         ],
         "default_ori": [
           1,

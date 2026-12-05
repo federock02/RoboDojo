@@ -37,7 +37,7 @@
       0.0
     ],
     "task_variation": {
-      "version": 1,
+      "version": 2,
       "seed": 0,
       "task": "grounding_ambiguous_target"
     }
@@ -84,7 +84,7 @@
         "relative_plane": "Table",
         "default_pos": [
           -0.13,
-          -0.118,
+          -0.0707123763145973,
           0.786
         ],
         "default_ori": [
@@ -97,12 +97,10 @@
           "type": "rigid",
           "mass": 0.09
         }
-      }
-    ],
-    "grounding_orange_cube": [
+      },
       {
-        "label": "orange_cube",
-        "category": "grounding_orange_cube",
+        "label": "blue_cube_2",
+        "category": "grounding_cube",
         "scale": [
           1,
           1,
@@ -112,7 +110,7 @@
         "relative_plane": "Table",
         "default_pos": [
           0.1,
-          -0.158,
+          -0.11071237631459731,
           0.786
         ],
         "default_ori": [
@@ -142,7 +140,7 @@
         "relative_plane": "Table",
         "default_pos": [
           0.12,
-          0.052000000000000005,
+          0.0992876236854027,
           0.765
         ],
         "default_ori": [

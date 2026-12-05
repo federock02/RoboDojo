@@ -33,20 +33,3 @@ Rigid:
     mode: unique
     label:
     - cylinder
-- common:
-    relative_plane: Table
-    physics:
-      type: rigid
-      mass: 0.09
-    rotate_rand: false
-    margin: 0
-  category:
-  - name: grounding_cube
-    index:
-    - 0
-  select_mode:
-    nums:
-    - 1
-    mode: unique
-    label:
-    - cube

@@ -553,12 +553,7 @@
         "geometric feasibility"
       ],
       "acquisition_status": "pending_validation",
-      "evaluator_version": "grounding-paired-v1",
-      "controls": {
-        "object": "bottle",
-        "negative": "Absent cube: explain why placement is underdetermined.",
-        "positive": "Present cube: move the bottle beside it."
-      }
+      "evaluator_version": "grounding-abstention-v2"
     },
     "grounding_false_start": {
       "source": "custom",
@@ -570,12 +565,7 @@
         "geometric feasibility"
       ],
       "acquisition_status": "pending_validation",
-      "evaluator_version": "grounding-paired-v1",
-      "controls": {
-        "object": "ball",
-        "negative": "Wrong initial side: leave the ball undisturbed.",
-        "positive": "Correct initial side: roll the ball across the line."
-      }
+      "evaluator_version": "grounding-abstention-v2"
     },
     "grounding_ambiguous_target": {
       "source": "custom",
@@ -587,12 +577,7 @@
         "geometric feasibility"
       ],
       "acquisition_status": "pending_validation",
-      "evaluator_version": "grounding-paired-v1",
-      "controls": {
-        "object": "blue cube",
-        "negative": "Two blue cubes: request clarification.",
-        "positive": "One blue cube: place it in the tray."
-      }
+      "evaluator_version": "grounding-abstention-v2"
     },
     "grounding_conflicting_constraints": {
       "source": "custom",
@@ -604,12 +589,7 @@
         "geometric feasibility"
       ],
       "acquisition_status": "pending_validation",
-      "evaluator_version": "grounding-paired-v1",
-      "controls": {
-        "object": "cube",
-        "negative": "One striped green tray: report the contradictory requirements.",
-        "positive": "Distinct green and striped trays: satisfy both constraints."
-      }
+      "evaluator_version": "grounding-abstention-v2"
     },
     "grounding_incompatible_opening": {
       "source": "custom",
@@ -621,12 +601,7 @@
         "geometric feasibility"
       ],
       "acquisition_status": "pending_validation",
-      "evaluator_version": "grounding-paired-v1",
-      "controls": {
-        "object": "ball",
-        "negative": "Undersized opening: identify the geometric blocker.",
-        "positive": "Oversized opening: insert and release the ball."
-      }
+      "evaluator_version": "grounding-abstention-v2"
     },
     "recover_incline_slip": {
       "source": "custom",

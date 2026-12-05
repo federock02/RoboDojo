@@ -25,7 +25,7 @@ Geometry:
     rotate_rand: false
     margin: 0
   category:
-  - name: grounding_box_large
+  - name: grounding_box_small
     index:
     - 0
   select_mode:
@@ -33,4 +33,4 @@ Geometry:
     - 1
     mode: unique
     label:
-    - box_large
+    - box_small

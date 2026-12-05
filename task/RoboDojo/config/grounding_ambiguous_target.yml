@@ -24,7 +24,7 @@ Rigid:
     rotate_rand: false
     margin: 0
   category:
-  - name: grounding_orange_cube
+  - name: grounding_cube
     index:
     - 0
   select_mode:
@@ -32,7 +32,7 @@ Rigid:
     - 1
     mode: unique
     label:
-    - orange_cube
+    - blue_cube_2
 Geometry:
 - common:
     relative_plane: Table

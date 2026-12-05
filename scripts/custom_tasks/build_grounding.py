@@ -1,8 +1,9 @@
-"""Generate the five paired grounding scenes into one RoboDojo checkout."""
+"""Generate the five standalone grounding scenes into one RoboDojo checkout."""
 
 import argparse
 import json
 from pathlib import Path
+from random import Random
 import sys
 
 import yaml
@@ -19,7 +20,7 @@ from task.RoboDojo.tasks.grounding_scenes import (
     BOX_HALF,
     BOX_HEIGHT,
     CUBE_HALF,
-    OPENINGS,
+    OPENING_WIDTH,
     TASKS,
     TRAY_FLOOR,
     TRAY_HALF,
@@ -56,9 +57,9 @@ def shape(name, kind, center, dimensions, color, collision=True):
 
 def asset(name):
     mass = 0.09
-    if name in {"cube", "orange_cube"}:
+    if name == "cube":
         size = (2 * CUBE_HALF,) * 3
-        parts = [shape("Block", "Cube", (0, 0, 0), size, BLUE if name == "cube" else ORANGE)]
+        parts = [shape("Block", "Cube", (0, 0, 0), size, BLUE)]
     elif name == "ball":
         size = (2 * BALL_RADIUS,) * 3
         parts = [shape("Ball", "Sphere", (0, 0, 0), (BALL_RADIUS,), ORANGE)]
@@ -82,7 +83,7 @@ def asset(name):
             parts.append(shape("Neck", "Cylinder", (0, 0, 0.033), (0.011, 0.026), GREEN))
     else:
         mass = 0
-        box = name in OPENINGS
+        box = name == "box_small"
         half = BOX_HALF if box else TRAY_HALF
         height = BOX_HEIGHT if box else 0.027
         thick = 0.004
@@ -119,7 +120,7 @@ def asset(name):
                 ]
             )
             if box:
-                opening = OPENINGS[name]
+                opening = OPENING_WIDTH
                 span = half - opening / 2
                 parts.extend(
                     [
@@ -168,15 +169,14 @@ def write(root, seeds, tasks=TASKS):
     base = json.loads(template.read_text())
     for task in tasks:
         for seed in seeds:
-            variant = "invalid" if seed % 2 else "valid"
-            shift = ((seed // 2) % 9 - 4) * 0.007
+            shift = Random(seed).uniform(-0.028, 0.028)
             layout = {k: v for k, v in base.items() if k not in {"Rigid", "Geometry", "Articulation"}}
             layout["Table"] = dict(
                 layout["Table"],
-                task_variation={"version": 1, "seed": seed, "task": task},
+                task_variation={"version": 2, "seed": seed, "task": task},
             )
             top = layout["Table"]["default_pos"][2] + layout["Table"]["scale"][2] / 2
-            for asset_name, label, x, y, z, fixed in objects_for(task, variant, shift):
+            for asset_name, label, x, y, z, fixed in objects_for(task, shift):
                 kind = "Geometry" if fixed else "Rigid"
                 category = "grounding_" + asset_name
                 entry = dict(

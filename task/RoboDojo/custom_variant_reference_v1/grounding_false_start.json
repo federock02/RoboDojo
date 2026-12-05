@@ -37,7 +37,7 @@
       0.0
     ],
     "task_variation": {
-      "version": 1,
+      "version": 2,
       "seed": 0,
       "task": "grounding_false_start"
     }
@@ -83,8 +83,8 @@
         "category_idx": 0,
         "relative_plane": "Table",
         "default_pos": [
-          0.15,
-          -0.098,
+          -0.15,
+          -0.05071237631459731,
           0.791
         ],
         "default_ori": [
@@ -114,7 +114,7 @@
         "relative_plane": "Table",
         "default_pos": [
           0,
-          -0.028,
+          0.019287623685402693,
           0.766
         ],
         "default_ori": [

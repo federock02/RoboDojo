@@ -37,7 +37,7 @@
       0.0
     ],
     "task_variation": {
-      "version": 1,
+      "version": 2,
       "seed": 0,
       "task": "grounding_incompatible_opening"
     }
@@ -84,7 +84,7 @@
         "relative_plane": "Table",
         "default_pos": [
           -0.16,
-          -0.108,
+          -0.060712376314597305,
           0.791
         ],
         "default_ori": [
@@ -101,10 +101,10 @@
     ]
   },
   "Geometry": {
-    "grounding_box_large": [
+    "grounding_box_small": [
       {
-        "label": "box_large",
-        "category": "grounding_box_large",
+        "label": "box_small",
+        "category": "grounding_box_small",
         "scale": [
           1,
           1,
@@ -114,7 +114,7 @@
         "relative_plane": "Table",
         "default_pos": [
           0.13,
-          0.022000000000000002,
+          0.0692876236854027,
           0.765
         ],
         "default_ori": [

@@ -25,7 +25,7 @@ Geometry:
     rotate_rand: false
     margin: 0
   category:
-  - name: grounding_tray
+  - name: grounding_striped_green_tray
     index:
     - 0
   select_mode:
@@ -33,7 +33,7 @@ Geometry:
     - 1
     mode: unique
     label:
-    - green_tray
+    - green_striped_tray
 - common:
     relative_plane: Table
     physics:
@@ -42,7 +42,7 @@ Geometry:
     rotate_rand: false
     margin: 0
   category:
-  - name: grounding_striped_tray
+  - name: grounding_gray_tray
     index:
     - 0
   select_mode:
@@ -50,4 +50,4 @@ Geometry:
     - 1
     mode: unique
     label:
-    - striped_tray
+    - other_tray
