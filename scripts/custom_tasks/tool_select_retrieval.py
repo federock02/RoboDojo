@@ -133,7 +133,12 @@ def _rod(name, start, end, radius, color, *, sides=12):
 def _rounded_blade():
     outline = []
     # Rounded-end scraper head, about 10 cm wide and 7 cm long.
-    for cx, cy, start in ((-0.036, 0.105, 90), (0.036, 0.105, 0), (0.036, 0.145, -90), (-0.036, 0.145, 180)):
+    for cx, cy, start in (
+        (-0.036, 0.105, 90),
+        (0.036, 0.105, 0),
+        (0.036, 0.145, -90),
+        (-0.036, 0.145, 180),
+    ):
         for step in range(5):
             angle = math.radians(start + 90 * step / 4)
             outline.append((cx + 0.014 * math.cos(angle), cy + 0.014 * math.sin(angle)))
@@ -172,7 +177,15 @@ def rigid_usd(kind):
                     sides=10,
                 )
             )
-        parts += [_rod("SteelShaft", (0, -0.10, 0.018), (0, 0.13, 0.018), 0.0055, COLORS["steel"])]
+        parts += [
+            _rod(
+                "SteelShaft",
+                (0, -0.10, 0.018),
+                (0, 0.13, 0.018),
+                0.0055,
+                COLORS["steel"],
+            )
+        ]
         hook_path = (
             (0, 0.12, 0.018),
             (0, 0.145, 0.018),
@@ -188,9 +201,33 @@ def rigid_usd(kind):
         ]
         root, mass = "ReachingHook", CATEGORIES[kind][2]
     elif kind == "silicone_paddle":
-        parts += [_rod("WoodHandle", (0, -0.19, 0.016), (0, -0.10, 0.016), 0.014, COLORS["grip"])]
-        parts += [_rod("HandleFerrule", (0, -0.105, 0.016), (0, -0.085, 0.016), 0.010, COLORS["accent"])]
-        parts += [_rod("SteelNeck", (0, -0.09, 0.016), (0, 0.105, 0.016), 0.006, COLORS["steel"])]
+        parts += [
+            _rod(
+                "WoodHandle",
+                (0, -0.19, 0.016),
+                (0, -0.10, 0.016),
+                0.014,
+                COLORS["grip"],
+            )
+        ]
+        parts += [
+            _rod(
+                "HandleFerrule",
+                (0, -0.105, 0.016),
+                (0, -0.085, 0.016),
+                0.010,
+                COLORS["accent"],
+            )
+        ]
+        parts += [
+            _rod(
+                "SteelNeck",
+                (0, -0.09, 0.016),
+                (0, 0.105, 0.016),
+                0.006,
+                COLORS["steel"],
+            )
+        ]
         parts += [_rounded_blade()]
         root, mass = "SiliconePaddle", CATEGORIES[kind][2]
     elif kind == "loop_payload":
@@ -198,7 +235,11 @@ def rigid_usd(kind):
         # The upright steel eyelet is anchored in the top face of the cube.
         ring_y, ring_z, rx, rz, tube = 0.0, 0.077, 0.019, 0.024, 0.004
         ring = [
-            (rx * math.cos(2 * math.pi * i / 20), ring_y, ring_z + rz * math.sin(2 * math.pi * i / 20))
+            (
+                rx * math.cos(2 * math.pi * i / 20),
+                ring_y,
+                ring_z + rz * math.sin(2 * math.pi * i / 20),
+            )
             for i in range(21)
         ]
         parts += [
@@ -229,7 +270,11 @@ def channel_usd():
         add(f"SideWall{suffix}", (sign * 0.082, 0, 0.046), (0.016, 0.34, 0.092))
         add(f"RoofRail{suffix}", (sign * 0.05375, 0.052, 0.136), (0.0725, 0.226, 0.012))
         post_width = (0.18 - EXIT_WIDTH_M) / 2
-        add(f"FrontStop{suffix}", (sign * (EXIT_WIDTH_M + post_width) / 2, -0.165, 0.046), (post_width, 0.014, 0.092))
+        add(
+            f"FrontStop{suffix}",
+            (sign * (EXIT_WIDTH_M + post_width) / 2, -0.165, 0.046),
+            (post_width, 0.014, 0.092),
+        )
     add("FrontLip", (0, -0.165, 0.008), (EXIT_WIDTH_M, 0.014, 0.016))
     add("RearStop", (0, 0.168, 0.046), (0.18, 0.014, 0.092))
     parts.append(_box("TrayFloor", (0, 0, 0.002), (0.18, 0.34, 0.004), (0.52, 0.53, 0.52)))
@@ -309,7 +354,13 @@ def build_reference(template):
 
     hook = rigid("reaching_hook", "reaching_hook", [-0.22, -0.26, top], COLORS["steel"], 0.18)
     paddle = rigid("silicone_paddle", "silicone_paddle", [0.22, -0.26, top], COLORS["paddle"], 0.16)
-    payload = rigid("loop_package", "loop_payload", [0.0, 0.19, top + 0.006], COLORS["payload"], 0.12)
+    payload = rigid(
+        "loop_package",
+        "loop_payload",
+        [0.0, 0.19, top + 0.006],
+        COLORS["payload"],
+        0.12,
+    )
     target = copy.deepcopy(template["Geometry"]["checkerboard"][0])
     target.update(
         label="target_zone",
@@ -337,22 +388,32 @@ def build_reference(template):
     for obj in (target, channel):
         for axis, value in zip(("xlim", "ylim", "zlim"), obj["default_pos"], strict=True):
             obj[axis] = [value, value]
-    layout["Rigid"] = {"reaching_hook": [hook], "silicone_paddle": [paddle], "loop_payload": [payload]}
+    layout["Rigid"] = {
+        "reaching_hook": [hook],
+        "silicone_paddle": [paddle],
+        "loop_payload": [payload],
+    }
     layout["Geometry"] = {"checkerboard": [target], "retrieval_channel": [channel]}
-    layout["Table"]["task_variation"] = {"version": 1, "task": TOOL_SELECT_RETRIEVAL_TASK}
+    layout["Table"]["task_variation"] = {
+        "version": 1,
+        "task": TOOL_SELECT_RETRIEVAL_TASK,
+    }
     return layout
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--reference", type=Path, default=ROOT / "task/RoboDojo/custom_variant_reference_v1/tool_pull_cube.json"
+        "--reference",
+        type=Path,
+        default=ROOT / "task/RoboDojo/custom_variant_reference_v1/tool_pull_cube.json",
     )
     parser.add_argument(
         "--output-reference",
         type=Path,
         default=ROOT / "task/RoboDojo/custom_variant_reference_v1/tool_select_retrieval.json",
     )
+    parser.add_argument("--seeds", type=int, nargs="+", default=range(10))
     args = parser.parse_args()
     build_assets()
     template = json.loads(args.reference.read_text())
@@ -360,13 +421,13 @@ def main():
     args.output_reference.parent.mkdir(parents=True, exist_ok=True)
     args.output_reference.write_text(json.dumps(reference, indent=2) + "\n")
     seed_root = ROOT / "Assets/Eval_Layout/RoboDojo/arx_x5"
-    for seed in range(10):
+    for seed in args.seeds:
         layout = generate_layout(reference, TOOL_SELECT_RETRIEVAL_TASK, seed)
         path = seed_root / str(seed) / f"{TOOL_SELECT_RETRIEVAL_TASK}_0.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(layout, indent=2) + "\n")
     print(args.output_reference)
-    print(f"wrote ten seed layouts under {seed_root}")
+    print(f"wrote {len(args.seeds)} seed layouts under {seed_root}")
 
 
 if __name__ == "__main__":

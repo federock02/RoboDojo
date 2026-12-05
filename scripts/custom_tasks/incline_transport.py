@@ -405,7 +405,7 @@ def validate_design():
             raise ValueError("invalid seeded incline pose")
 
 
-def write_all(root: Path = ROOT):
+def write_all(root: Path = ROOT, seeds=range(10)):
     validate_design()
     source = root / "task/RoboDojo/custom_assets" / ASSET_CATEGORY / "00000"
     source.mkdir(parents=True, exist_ok=True)
@@ -428,7 +428,7 @@ def write_all(root: Path = ROOT):
         runtime / metadata_path.name,
         reference_path,
     ]
-    for seed in range(10):
+    for seed in seeds:
         path = root / "Assets/Eval_Layout/RoboDojo/arx_x5" / str(seed) / f"{TASK}_0.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(generate_layout(reference, TASK, seed), indent=2) + "\n")
@@ -439,8 +439,9 @@ def write_all(root: Path = ROOT):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--seeds", type=int, nargs="+", default=range(10))
     args = parser.parse_args()
-    paths = write_all(args.root.resolve())
+    paths = write_all(args.root.resolve(), args.seeds)
     print(f"Wrote {len(paths)} incline-transport task and seed artifacts")
 
 

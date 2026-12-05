@@ -279,7 +279,7 @@ def validate_balance_design() -> None:
             raise ValueError(f"{count} cubes would meet the level tolerance ({residual_angle_deg:.3f} deg)")
 
 
-def write_all(root: Path = ROOT) -> list[Path]:
+def write_all(root: Path = ROOT, seeds=range(10)) -> list[Path]:
     validate_balance_design()
     source = root / "task/RoboDojo/custom_assets" / ASSET_CATEGORY / "00000"
     source.mkdir(parents=True, exist_ok=True)
@@ -305,7 +305,7 @@ def write_all(root: Path = ROOT) -> list[Path]:
         runtime / metadata.name,
         reference_path,
     ]
-    for seed in range(10):
+    for seed in seeds:
         seed_layout = build_layout(seed, base)
         path = root / "Assets/Eval_Layout/RoboDojo/arx_x5" / str(seed) / f"{TASK}_0.json"
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -317,8 +317,9 @@ def write_all(root: Path = ROOT) -> list[Path]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--seeds", type=int, nargs="+", default=range(10))
     args = parser.parse_args()
-    paths = write_all(args.root.resolve())
+    paths = write_all(args.root.resolve(), args.seeds)
     print(f"Wrote {len(paths)} seesaw task and seed artifacts")
 
 

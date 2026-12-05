@@ -1,0 +1,36 @@
+Rigid:
+- common:
+    relative_plane: Table
+    physics:
+      type: rigid
+      mass: 0.09
+    rotate_rand: false
+    margin: 0
+  category:
+  - name: grounding_ball
+    index:
+    - 0
+  select_mode:
+    nums:
+    - 1
+    mode: unique
+    label:
+    - ball
+Geometry:
+- common:
+    relative_plane: Table
+    physics:
+      type: geometry
+      collision: true
+    rotate_rand: false
+    margin: 0
+  category:
+  - name: grounding_box_large
+    index:
+    - 0
+  select_mode:
+    nums:
+    - 1
+    mode: unique
+    label:
+    - box_large

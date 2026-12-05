@@ -239,3 +239,41 @@ tasks:
   visual_match_and_place:
     robot_config: "dual_x5_payload_limited"
     eval_nums: 10
+
+  grounding_missing_reference:
+    robot_config: "dual_x5_payload_limited"
+    eval_nums: 1
+
+  grounding_false_start:
+    robot_config: "dual_x5_payload_limited"
+    eval_nums: 1
+
+  grounding_ambiguous_target:
+    robot_config: "dual_x5_payload_limited"
+    eval_nums: 1
+
+  grounding_conflicting_constraints:
+    robot_config: "dual_x5_payload_limited"
+    eval_nums: 1
+
+  grounding_incompatible_opening:
+    robot_config: "dual_x5_payload_limited"
+    eval_nums: 1
+
+  recover_incline_slip:
+    robot_config: "dual_x5_payload_limited"
+    eval_nums: 1
+
+  recover_insertion_shift:
+    eval_nums: 1
+
+  recover_payload_loss:
+    robot_config: "dual_x5_payload_limited"
+    eval_nums: 1
+
+  recover_tower_support_shift:
+    eval_nums: 1
+
+  recover_route_blocked:
+    robot_config: "dual_x5_payload_limited"
+    eval_nums: 1

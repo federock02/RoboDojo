@@ -309,7 +309,7 @@ def build_assets(root):
     return written
 
 
-def write_all(root=ROOT):
+def write_all(root=ROOT, seeds=range(10)):
     root = Path(root).resolve()
     table_root = root / "task/RoboDojo/custom_variant_reference_v1"
     reference_path = table_root / f"{TASK}.json"
@@ -318,7 +318,7 @@ def write_all(root=ROOT):
     reference_path.parent.mkdir(parents=True, exist_ok=True)
     reference_path.write_text(json.dumps(reference, indent=2) + "\n")
     written = [reference_path, *build_assets(root)]
-    for seed in range(10):
+    for seed in seeds:
         path = root / "Assets/Eval_Layout/RoboDojo/arx_x5" / str(seed) / f"{TASK}_0.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(seed_layout(reference, seed), indent=2) + "\n")
@@ -329,8 +329,9 @@ def write_all(root=ROOT):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--seeds", type=int, nargs="+", default=range(10))
     args = parser.parse_args()
-    paths = write_all(args.root)
+    paths = write_all(args.root, args.seeds)
     print(f"Wrote {len(paths)} visual-match assets and seed layouts")
 
 
