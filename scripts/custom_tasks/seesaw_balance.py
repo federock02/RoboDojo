@@ -15,7 +15,8 @@ TASK = "seesaw_balance"
 ASSET_CATEGORY = "seesaw_rig"
 REFERENCE_TABLE = ROOT / "task/RoboDojo/custom_variant_reference_v1/support_dependent_transport.json"
 
-TABLE_CENTER = (0.0, 0.20)
+TABLE_CENTER = (0.0, -0.05)
+SEESAW_CENTER = (0.0, 0.20)
 TABLE_SIZE = (1.4, 1.1, 0.05)
 TABLE_CENTER_Z = 0.74
 BEAM_PIVOT_HEIGHT = 0.10
@@ -229,7 +230,7 @@ def build_layout(seed: int, base: dict) -> dict:
             for label, point, color in zip(CUBE_LABELS, starts, CUBE_COLORS, strict=True)
         ]
     }
-    position = [TABLE_CENTER[0], TABLE_CENTER[1], table_top()]
+    position = [*SEESAW_CENTER, table_top()]
     # Rotate the local Y beam onto the table X axis.
     orientation = [math.sqrt(0.5), 0.0, 0.0, math.sqrt(0.5)]
     layout["Articulation"] = {

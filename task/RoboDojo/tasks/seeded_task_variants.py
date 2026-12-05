@@ -699,14 +699,13 @@ def _generate_incline_transport_layout(layout, seed):
 def _generate_seesaw_balance_layout(layout, seed):
     if seed > 9:
         raise ValueError("seesaw_balance supports seeds 0 through 9")
-    starts = tuple(itertools.permutations(((-0.27, -0.43), (-0.09, -0.43), (0.09, -0.43), (0.27, -0.43))))[seed]
     cube_group = next(
         group for group in layout["Rigid"].values() if any(item.get("label") == "balance_cube_1" for item in group)
     )
-    for index, (x, y) in enumerate(starts, start=1):
-        cube = next(item for item in cube_group if item.get("label") == f"balance_cube_{index}")
-        pos = [x, y, 0.74 + 0.025 + 0.003 + 0.025]
-        cube.update(default_pos=pos, default_ori=[1.0, 0.0, 0.0, 0.0], qpos=[1.0, 0.0, 0.0, 0.0])
+    cubes = [next(item for item in cube_group if item.get("label") == f"balance_cube_{i}") for i in range(1, 5)]
+    starts = [tuple(cube["default_pos"]) for cube in cubes]
+    for cube, position in zip(cubes, tuple(itertools.permutations(starts))[seed], strict=True):
+        cube.update(default_pos=list(position), default_ori=[1.0, 0.0, 0.0, 0.0], qpos=[1.0, 0.0, 0.0, 0.0])
         _set_obj_limits(cube)
     layout["Table"]["task_variation"] = {
         "version": 1,

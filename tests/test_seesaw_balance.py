@@ -95,7 +95,17 @@ def test_no_visible_markers_and_all_seeds_are_registered(setup):
     )
     reference = builder["build_layout"](0, __import__("json").loads(builder["REFERENCE_TABLE"].read_text()))
     layouts = [generate_layout(reference, "seesaw_balance", seed) for seed in range(10)]
-    for layout in layouts:
+    base = __import__("json").loads(builder["REFERENCE_TABLE"].read_text())
+    for seed, layout in enumerate(layouts):
+        direct_layout = builder["build_layout"](seed, base)
+        for candidate in (layout, direct_layout):
+            assert candidate["Table"]["default_pos"] == pytest.approx([0.0, -0.05, 0.74])
+            seesaw = candidate["Articulation"]["seesaw_rig"][0]
+            assert seesaw["default_pos"] == pytest.approx([0.0, 0.20, 0.765])
+            assert [cube["default_pos"][1] for cube in candidate["Rigid"]["cube"]] == pytest.approx([-0.18] * 4)
+        assert [cube["default_pos"] for cube in layout["Rigid"]["cube"]] == [
+            cube["default_pos"] for cube in direct_layout["Rigid"]["cube"]
+        ]
         orientation = layout["Articulation"]["seesaw_rig"][0]["default_ori"]
         beam_axis = module.quaternion_matrix(orientation) @ np.array([0, 1, 0])
         assert np.abs(beam_axis) == pytest.approx([1, 0, 0])

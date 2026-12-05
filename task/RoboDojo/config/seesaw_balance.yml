@@ -10,7 +10,7 @@ Articulation:
     visual: {}
     qpos: [0.7071067811865476, 0.0, 0.0, 0.7071067811865476]
     xlim: [0.0, 0.0]
-    ylim: [-0.05, -0.05]
+    ylim: [0.20, 0.20]
     zlim: [0.0, 0.0]
   category:
   - name: seesaw_rig
@@ -34,7 +34,7 @@ Rigid:
     visual:
       color: [0.12, 0.38, 0.92]
     xlim: [-0.27, 0.27]
-    ylim: [-0.43, -0.43]
+    ylim: [-0.18, -0.18]
     zlim: [0.028, 0.028]
   category:
   - name: cube
@@ -57,7 +57,7 @@ Rigid:
     visual:
       color: [0.92, 0.18, 0.12]
     xlim: [-0.27, 0.27]
-    ylim: [-0.43, -0.43]
+    ylim: [-0.18, -0.18]
     zlim: [0.028, 0.028]
   category:
   - name: cube
@@ -80,7 +80,7 @@ Rigid:
     visual:
       color: [0.12, 0.72, 0.26]
     xlim: [-0.27, 0.27]
-    ylim: [-0.43, -0.43]
+    ylim: [-0.18, -0.18]
     zlim: [0.028, 0.028]
   category:
   - name: cube
@@ -103,7 +103,7 @@ Rigid:
     visual:
       color: [0.72, 0.18, 0.82]
     xlim: [-0.27, 0.27]
-    ylim: [-0.43, -0.43]
+    ylim: [-0.18, -0.18]
     zlim: [0.028, 0.028]
   category:
   - name: cube
